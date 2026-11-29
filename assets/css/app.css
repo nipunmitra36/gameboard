@@ -1736,3 +1736,24 @@ a:hover > .ef-logo { filter: drop-shadow(0 0 12px rgba(var(--neon-rgb), 0.6)); }
 .gcard-btn svg { width: 15px; height: 15px; }
 .gcard-btn--icon { width: 34px; height: 34px; padding: 0; justify-content: center; }
 .gcard-btn--icon svg { width: 17px; height: 17px; }
+
+/* ---------- Player List: click-to-copy username ---------- */
+.copy-user { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 4px 9px; border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; color: #8aa4ff; background: rgba(var(--volt-rgb), 0.1); border: 1px solid rgba(var(--volt-rgb), 0.25); cursor: copy; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+.copy-user span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.copy-user:hover, .copy-user:focus-visible { color: #fff; background: rgba(var(--volt-rgb), 0.22); border-color: rgba(var(--volt-rgb), 0.55); outline: none; }
+.copy-user__icon { width: 13px; height: 13px; flex-shrink: 0; opacity: 0.6; }
+.copy-user.is-copied { color: var(--on-neon); background: var(--neon); border-color: var(--neon); }
+.copy-user.is-copied .copy-user__icon { opacity: 1; }
+.copy-user--sm { margin-top: 4px; padding: 2px 7px; font-size: 11.5px; gap: 5px; }
+.copy-user--sm .copy-user__icon { width: 11px; height: 11px; }
+
+/* ---------- Point Table highlights: player photo ---------- */
+.hl-tile__who { display: flex; align-items: center; gap: 14px; margin-top: 12px; min-width: 0; }
+.hl-tile__dp { flex-shrink: 0; display: inline-flex; border-radius: 50%; padding: 3px; background: linear-gradient(140deg, var(--neon), rgba(var(--volt-rgb), 0.9)); box-shadow: 0 10px 24px -12px rgba(var(--neon-rgb), 0.7); }
+.hl-tile__dp .avatar { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--ink-900); font-size: 20px; }
+.hl-tile--gold .hl-tile__dp { background: linear-gradient(140deg, #ffd75e, #c98a1c); box-shadow: 0 10px 24px -12px rgba(255, 200, 60, 0.8); }
+.hl-tile--gold .stat-tile__icon { color: #ffd75e; background: rgba(255, 200, 60, 0.12); border-color: rgba(255, 200, 60, 0.35); }
+@media (max-width: 640px) {
+  .hl-tile__who { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .hl-tile__dp .avatar { width: 58px; height: 58px; }
+}

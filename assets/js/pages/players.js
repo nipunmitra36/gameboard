@@ -85,7 +85,7 @@ EF.boot(async function playersPage() {
                 <td class="num"><span class="pos-chip">${p.position}</span></td>
                 <td><div class="flex items-center gap-3">${ui.avatar(p, 'sm')}<span class="font-semibold text-white">${e(p.player_name)}</span></div></td>
                 <td>${e(p.team_name)}</td>
-                <td><span class="inline-flex items-center gap-2 font-mono text-[13px] text-volt">${ui.icon('gamepad-2', 'w-3.5 h-3.5')}${e(p.efootball_username)}</span></td>
+                <td><button type="button" class="copy-user" data-copy="${e(p.efootball_username)}" title="Click to copy" aria-label="Copy username ${e(p.efootball_username)}">${ui.icon('gamepad-2', 'w-3.5 h-3.5')}<span>${e(p.efootball_username)}</span>${ui.icon('copy', 'copy-user__icon')}</button></td>
                 <td>${ui.playerStatusBadge(p.status)}</td>
                 <td class="text-muted text-[13px]">${e(formatDate(p.created_at, { day: '2-digit', month: 'short', year: 'numeric' }))}</td>
                 <td class="actions"><button type="button" class="gcard-btn" data-card="${e(p.id)}" aria-label="Gamer card for ${e(p.player_name)}">${ui.icon('id-card', '')}Card</button></td>
@@ -100,7 +100,8 @@ EF.boot(async function playersPage() {
             ${ui.avatar(p)}
             <div class="min-w-0 flex-1">
               <p class="font-semibold text-white truncate">${e(p.player_name)}</p>
-              <p class="text-xs text-muted truncate">${e(p.team_name)} · <span class="text-volt">${e(p.efootball_username)}</span></p>
+              <p class="text-xs text-muted truncate">${e(p.team_name)}</p>
+              <button type="button" class="copy-user copy-user--sm" data-copy="${e(p.efootball_username)}" title="Tap to copy" aria-label="Copy username ${e(p.efootball_username)}">${ui.icon('gamepad-2', 'w-3 h-3')}<span>${e(p.efootball_username)}</span>${ui.icon('copy', 'copy-user__icon')}</button>
             </div>
             <span class="shrink-0 pl-badge" title="${e(p.status)}">${ui.playerStatusBadge(p.status)}</span>
             <button type="button" class="gcard-btn gcard-btn--icon shrink-0" data-card="${e(p.id)}" aria-label="Gamer card for ${e(p.player_name)}" title="Gamer card">${ui.icon('id-card', '')}</button>
@@ -136,7 +137,36 @@ EF.boot(async function playersPage() {
   el.search.addEventListener('input', debounce(() => { view.q = el.search.value; render(); }, 150));
   el.status.addEventListener('change', () => { view.status = el.status.value; render(); });
   el.sort.addEventListener('change', () => { view.sort = el.sort.value; render(); });
-  el.list.addEventListener('click', (ev) => {
+  /** Copy text; falls back to a hidden textarea where the Clipboard API is unavailable (http, old browsers). */
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+    } catch (_) { /* fall through */ }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+
+  el.list.addEventListener('click', async (ev) => {
+    const copy = ev.target.closest('[data-copy]');
+    if (copy) {
+      const text = copy.dataset.copy;
+      if (await copyText(text)) {
+        copy.classList.add('is-copied');
+        setTimeout(() => copy.classList.remove('is-copied'), 1400);
+        ui.toast(`Copied “${text}”`, 'success', { timeout: 2200 });
+      } else {
+        ui.toast('Could not copy. Long-press the username to copy it.', 'error');
+      }
+      return;
+    }
     const card = ev.target.closest('[data-card]');
     if (card) {
       const p = view.players.find((x) => x.id === card.dataset.card);

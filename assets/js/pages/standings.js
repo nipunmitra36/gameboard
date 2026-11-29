@@ -11,13 +11,17 @@ EF.boot(async function standingsPage() {
     updated: qs('#standings-updated'),
   };
 
-  function tile(icon, label, value, sub, tone = '') {
+  function tile(icon, label, value, sub, tone = '', player = null) {
+    const text = `
+          <p class="font-display text-xl sm:text-2xl font-bold text-white clamp-2">${e(value)}</p>
+          <p class="text-xs text-muted mt-1 truncate">${e(sub)}</p>`;
     return `
-      <div class="stat-tile ${tone}">
+      <div class="stat-tile ${tone}${player ? ' hl-tile' : ''}">
         <div class="stat-tile__icon">${ui.icon(icon, '')}</div>
         <p class="stat-tile__label !mt-0">${e(label)}</p>
-        <p class="font-display text-xl sm:text-2xl font-bold text-white mt-2 clamp-2">${e(value)}</p>
-        <p class="text-xs text-muted mt-1 truncate">${e(sub)}</p>
+        ${player
+          ? `<div class="hl-tile__who"><span class="hl-tile__dp">${ui.avatar(player, 'lg')}</span><div class="min-w-0">${text}</div></div>`
+          : `<div class="mt-2">${text}</div>`}
       </div>`;
   }
 
@@ -37,9 +41,9 @@ EF.boot(async function standingsPage() {
     const attack = [...played].sort((a, b) => b.gf - a.gf)[0];
     const defence = [...played].sort((a, b) => (a.ga / a.played) - (b.ga / b.played) || b.played - a.played)[0];
     el.highlights.innerHTML = [
-      tile('crown', 'Leader', leader.player.player_name, `${leader.points} pts · ${leader.player.team_name}`),
-      tile('flame', 'Best attack', attack.player.player_name, `${attack.gf} goals scored`, 'stat-tile--volt'),
-      tile('shield', 'Best defence', defence.player.player_name, `${defence.ga} conceded in ${defence.played}`, 'stat-tile--volt'),
+      tile('crown', 'Leader', leader.player.player_name, `${leader.points} pts · ${leader.player.team_name}`, 'hl-tile--gold', leader.player),
+      tile('flame', 'Best attack', attack.player.player_name, `${attack.gf} goals scored`, 'stat-tile--volt', attack.player),
+      tile('shield', 'Best defence', defence.player.player_name, `${defence.ga} conceded in ${defence.played}`, 'stat-tile--volt', defence.player),
       tile('check-check', 'Matches played', String(completed), `${d.standings.length} approved players`),
     ].join('');
   }
