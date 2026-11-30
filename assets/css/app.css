@@ -1781,3 +1781,42 @@ a:hover > .ef-logo { filter: drop-shadow(0 0 12px rgba(var(--neon-rgb), 0.6)); }
 .msg-card.is-unread::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--neon); }
 .msg-card__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 8px var(--neon); flex-shrink: 0; }
 .msg-card__body { white-space: pre-line; overflow-wrap: anywhere; }
+
+/* ---------- Body background image (eFootball pattern) ----------
+   Scales to the viewport width and repeats down long pages; the slash
+   shapes stay on the left/right edges on every screen size. */
+html { background-color: #000096; }
+body {
+  background: #000096 url('../img/efootball_bg_cl2.webp') center top / 100% auto repeat-y;
+}
+/* Soft vignette only, so the pattern stays visible but text keeps its contrast. */
+body::before {
+  background:
+    radial-gradient(1200px 700px at 50% -10%, rgba(49, 50, 254, 0.25), transparent 65%),
+    radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0, 0, 40, 0.35) 100%);
+}
+body::after { background-image: none; }
+
+/* ---------- Admin panel background: the yellow-slash version ---------- */
+body[data-page="admin"] {
+  background: #000096 url('../img/efootball_bg.jpg') center top / 100% auto repeat-y;
+}
+/* Darker vignette in admin: lots of tables and forms sit on top of it. */
+body[data-page="admin"]::before {
+  background: radial-gradient(ellipse at 50% 40%, rgba(0, 0, 40, 0.25) 30%, rgba(0, 0, 40, 0.55) 100%);
+}
+/* Desktop: when the sidebar is showing, fit the pattern to the area beside it. */
+@media (min-width: 1024px) {
+  body[data-page="admin"]:has(#admin-app:not([hidden])) {
+    background-size: calc(100% - 280px) auto;
+    background-position: right top;
+  }
+}
+/* Admin cards sit on bright yellow slashes: make them solid so text never overlaps the pattern. */
+body[data-page="admin"] #admin-app .glass,
+body[data-page="admin"] #admin-app .stat-tile,
+body[data-page="admin"] .ef-modal__panel {
+  background: linear-gradient(160deg, #0a0a8a, #050566) !important;
+  backdrop-filter: none;
+}
+body[data-page="admin"] .admin-topbar { background: rgba(2, 2, 60, 0.96); }
