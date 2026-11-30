@@ -24,7 +24,7 @@
           </div>
           <div class="flex shrink-0 gap-2">
             <button type="button" class="btn btn-ghost btn-xs" data-toggle-read="${e(m.id)}">${ui.icon(m.is_read ? 'mail' : 'mail-open', '')}${m.is_read ? 'Mark unread' : 'Mark read'}</button>
-            <button type="button" class="btn btn-ghost btn-xs !text-[#ff8399]" data-delete="${e(m.id)}">${ui.icon('trash-2', '')}Delete</button>
+            <button type="button" class="btn btn-ghost btn-xs !text-[#ff83c3]" data-delete="${e(m.id)}">${ui.icon('trash-2', '')}Delete</button>
           </div>
         </div>
       </article>`;

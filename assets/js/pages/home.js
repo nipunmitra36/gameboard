@@ -236,7 +236,7 @@ EF.boot(async function homePage() {
     renderCountdown(t.start_date);
 
     el.regChip.innerHTML = t.registration_open
-      ? '<span class="badge badge--approved"><span class="live-dot !bg-[#d4ff1a] !shadow-none"></span>Registration open</span>'
+      ? '<span class="badge badge--approved"><span class="live-dot !bg-[#ffff01] !shadow-none"></span>Registration open</span>'
       : `<span class="badge badge--neutral">${ui.icon('lock', '')}Registration closed</span>`;
     el.join.innerHTML = t.registration_open
       ? `Join Now${ui.icon('chevron-right', '')}`

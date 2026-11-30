@@ -30,7 +30,7 @@
             ${ui.logo(40)}
             <span class="min-w-0 leading-none">
               <span class="block font-display font-black italic text-[22px] sm:text-[26px] uppercase text-neon truncate max-w-[52vw] sm:max-w-[300px]">${e(siteName())}</span>
-              <span class="block text-[10px] font-semibold uppercase tracking-[.3em] text-[#cdd6fb] mt-0.5 truncate" data-brand-season>Tournament Hub</span>
+              <span class="block text-[10px] font-semibold uppercase tracking-[.3em] text-[#cdcdfb] mt-0.5 truncate" data-brand-season>Tournament Hub</span>
             </span>
           </a>
           <nav class="hidden xl:flex items-center gap-1" aria-label="Primary">${links}</nav>

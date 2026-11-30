@@ -95,7 +95,7 @@ EF.boot(async function playersPage() {
       </div>
       <ul class="md:hidden grid gap-2 p-3">
         ${list.map((p) => `
-          <li class="min-w-0 rounded-2xl border border-white/5 bg-black/20 p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3 ${rowClass(p) ? 'ring-1 ring-[#d4ff1a]/50' : ''}">
+          <li class="min-w-0 rounded-2xl border border-white/5 bg-black/20 p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3 ${rowClass(p) ? 'ring-1 ring-[#ffff01]/50' : ''}">
             <span class="pos-chip shrink-0">${p.position}</span>
             ${ui.avatar(p)}
             <div class="min-w-0 flex-1">

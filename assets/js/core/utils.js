@@ -177,7 +177,7 @@
               const ctx = canvas.getContext('2d');
               ctx.imageSmoothingEnabled = true;
               ctx.imageSmoothingQuality = 'high';
-              ctx.fillStyle = '#0b1645';
+              ctx.fillStyle = '#04044c';
               ctx.fillRect(0, 0, size, size);
               ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
               const data = canvas.toDataURL('image/jpeg', quality);

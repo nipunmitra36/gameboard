@@ -83,14 +83,14 @@ EF.boot(async function fixturesPage() {
             <span>${e(formatDate(g.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</span>
             <span class="badge badge--neutral !h-6">${EF.utils.plural(g.items.length, 'match', 'matches')}</span>
           </h2>
-          <div class="grid md:grid-cols-2 gap-4 mt-4">${g.items.map(ui.matchCard).join('')}</div>
+          <div class="grid lg:grid-cols-2 gap-4 mt-4">${g.items.map(ui.matchCard).join('')}</div>
         </div>`;
     }).join('');
     ui.icons();
   }
 
   async function load({ silent = false } = {}) {
-    if (!silent) el.list.innerHTML = `<div class="grid md:grid-cols-2 gap-4">${Array.from({ length: 4 }, () => '<div class="skeleton h-[150px]"></div>').join('')}</div>`;
+    if (!silent) el.list.innerHTML = `<div class="grid lg:grid-cols-2 gap-4">${Array.from({ length: 4 }, () => '<div class="skeleton h-[150px]"></div>').join('')}</div>`;
     try {
       const d = await EF.api.loadPublicData();
       if (!d.tournament) {

@@ -74,7 +74,7 @@
               <div class="flex justify-between"><span class="text-muted">Capacity</span><span class="font-semibold text-white">${t.max_players ? e(t.max_players) : 'Unlimited'}</span></div>
               ${t.max_players ? `
                 <div class="h-2 rounded-full bg-white/5 overflow-hidden mt-1" role="progressbar" aria-valuemin="0" aria-valuemax="${e(t.max_players)}" aria-valuenow="${active}">
-                  <div class="h-full bg-gradient-to-r from-[#d4ff1a] to-[#3d6bff]" style="width:${Math.min(100, Math.round((active / t.max_players) * 100))}%"></div>
+                  <div class="h-full bg-gradient-to-r from-[#ffff01] to-[#3132fe]" style="width:${Math.min(100, Math.round((active / t.max_players) * 100))}%"></div>
                 </div>` : ''}
             </div>
           </aside>

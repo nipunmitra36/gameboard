@@ -142,7 +142,7 @@
               <button type="button" class="btn btn-secondary btn-sm" data-export>${ui.icon('download', '')}Export backup (.json)</button>
               <label class="btn btn-ghost btn-sm cursor-pointer">${ui.icon('upload', '')}Import backup<input type="file" accept="application/json,.json" class="sr-only" data-import></label>
               <button type="button" class="btn btn-ghost btn-sm" data-demo>${ui.icon('sparkles', '')}Load demo data</button>
-              <button type="button" class="btn btn-ghost btn-sm !text-[#ff8399]" data-reset>${ui.icon('trash-2', '')}Reset all data</button>
+              <button type="button" class="btn btn-ghost btn-sm !text-[#ff83c3]" data-reset>${ui.icon('trash-2', '')}Reset all data</button>
             </div>
           </section>` : ''}`;
 

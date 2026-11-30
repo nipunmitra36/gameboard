@@ -39,7 +39,7 @@
 
   // Each logo gets its own gradient ids: a shared id breaks when the first copy is hidden.
   // Gold crown used for match winners (gradient id is shared; every copy is identical).
-  const CROWN_SVG = `<svg viewBox="0 0 32 24" width="100%" height="100%"><defs><linearGradient id="ef-crown-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#e08a00"/></linearGradient></defs><path d="M3 8.5 9.5 13 16 3l6.5 10L29 8.5 26.5 20h-21z" fill="url(#ef-crown-g)" stroke="#8a4b00" stroke-width="1.3" stroke-linejoin="round"/><rect x="5.5" y="19.5" width="21" height="3" rx="1.2" fill="url(#ef-crown-g)" stroke="#8a4b00" stroke-width="1.1"/><circle cx="16" cy="3" r="2" fill="#ff4d6d" stroke="#8a4b00" stroke-width=".8"/><circle cx="3" cy="8.5" r="1.7" fill="#4ade80" stroke="#8a4b00" stroke-width=".8"/><circle cx="29" cy="8.5" r="1.7" fill="#4ade80" stroke="#8a4b00" stroke-width=".8"/><circle cx="16" cy="15" r="1.6" fill="#3d6bff"/></svg>`;
+  const CROWN_SVG = `<svg viewBox="0 0 32 24" width="100%" height="100%"><defs><linearGradient id="ef-crown-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#e08a00"/></linearGradient></defs><path d="M3 8.5 9.5 13 16 3l6.5 10L29 8.5 26.5 20h-21z" fill="url(#ef-crown-g)" stroke="#8a4b00" stroke-width="1.3" stroke-linejoin="round"/><rect x="5.5" y="19.5" width="21" height="3" rx="1.2" fill="url(#ef-crown-g)" stroke="#8a4b00" stroke-width="1.1"/><circle cx="16" cy="3" r="2" fill="#ff0082" stroke="#8a4b00" stroke-width=".8"/><circle cx="3" cy="8.5" r="1.7" fill="#4ade80" stroke="#8a4b00" stroke-width=".8"/><circle cx="29" cy="8.5" r="1.7" fill="#4ade80" stroke="#8a4b00" stroke-width=".8"/><circle cx="16" cy="15" r="1.6" fill="#3132fe"/></svg>`;
 
   let logoCount = 0;
   ui.logo = (size = 38) => {
@@ -48,22 +48,22 @@
     return `
     <svg width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true" class="ef-logo shrink-0">
       <defs>
-        <linearGradient id="${id}-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4ff1a"/><stop offset=".55" stop-color="#7df0c0"/><stop offset="1" stop-color="#3d6bff"/></linearGradient>
-        <radialGradient id="${id}-ball" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e4e9f7"/><stop offset="1" stop-color="#9aa6c8"/></radialGradient>
-        <radialGradient id="${id}-shade" cx=".36" cy=".3" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#050b26" stop-opacity=".55"/></radialGradient>
+        <linearGradient id="${id}-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffff01"/><stop offset=".55" stop-color="#ff0082"/><stop offset="1" stop-color="#3132fe"/></linearGradient>
+        <radialGradient id="${id}-ball" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e4e4f7"/><stop offset="1" stop-color="#9a9ac8"/></radialGradient>
+        <radialGradient id="${id}-shade" cx=".36" cy=".3" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#020229" stop-opacity=".55"/></radialGradient>
         <clipPath id="${id}-clip"><circle cx="20" cy="20" r="14.6"/></clipPath>
       </defs>
       <g class="ef-logo__ring"><circle cx="20" cy="20" r="18.6" fill="none" stroke="url(#${id}-ring)" stroke-width="1.8" stroke-dasharray="80 6 18 6" stroke-linecap="round"/></g>
       <circle cx="20" cy="20" r="14.6" fill="url(#${id}-ball)"/>
       <g clip-path="url(#${id}-clip)">
         <g class="ef-logo__ball">
-          <path d="${BALL.patches}" fill="#0c1430"/>
-          <path d="${BALL.seams}" fill="none" stroke="#2a3558" stroke-width=".9" stroke-linecap="round"/>
+          <path d="${BALL.patches}" fill="#030339"/>
+          <path d="${BALL.seams}" fill="none" stroke="#07077b" stroke-width=".9" stroke-linecap="round"/>
         </g>
       </g>
       <circle cx="20" cy="20" r="14.6" fill="url(#${id}-shade)"/>
       <ellipse cx="15.2" cy="12.6" rx="4.6" ry="2.6" fill="#fff" opacity=".55" transform="rotate(-28 15.2 12.6)"/>
-      <circle cx="20" cy="20" r="14.6" fill="none" stroke="rgba(212,255,26,.55)" stroke-width=".6"/>
+      <circle cx="20" cy="20" r="14.6" fill="none" stroke="rgba(255,255,1,.55)" stroke-width=".6"/>
     </svg>`;
   };
 

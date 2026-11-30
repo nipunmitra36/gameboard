@@ -117,7 +117,7 @@
             </div>
             <div class="flex shrink-0 gap-2">
               <button type="button" class="btn btn-ghost btn-xs" data-edit="${e(post.id)}">${ui.icon('pencil', '')}Edit</button>
-              <button type="button" class="btn btn-ghost btn-xs !text-[#ff8399]" data-delete="${e(post.id)}">${ui.icon('trash-2', '')}Delete</button>
+              <button type="button" class="btn btn-ghost btn-xs !text-[#ff83c3]" data-delete="${e(post.id)}">${ui.icon('trash-2', '')}Delete</button>
             </div>
           </div>
         </article>`;

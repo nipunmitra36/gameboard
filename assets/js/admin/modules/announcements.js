@@ -111,7 +111,7 @@
           <div class="flex flex-wrap gap-2 mt-3">
             <button type="button" class="btn btn-ghost btn-xs" data-edit="${e(a.id)}">${ui.icon('pencil', '')}Edit</button>
             <button type="button" class="btn btn-ghost btn-xs" data-toggle="${e(a.id)}">${ui.icon(a.is_active === false ? 'eye' : 'eye-off', '')}${a.is_active === false ? 'Show' : 'Hide'}</button>
-            <button type="button" class="btn btn-ghost btn-xs !text-[#ff8399]" data-delete="${e(a.id)}">${ui.icon('trash-2', '')}Delete</button>
+            <button type="button" class="btn btn-ghost btn-xs !text-[#ff83c3]" data-delete="${e(a.id)}">${ui.icon('trash-2', '')}Delete</button>
           </div>
         </div>
       </article>`).join('')}</div>`;

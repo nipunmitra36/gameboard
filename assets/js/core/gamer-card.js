@@ -6,8 +6,8 @@
   const W = 1080;
   const H = 1350;
   const C = {
-    ink: '#030720', ink2: '#08113a', ink3: '#111f5c',
-    neon: '#d4ff1a', volt: '#3d6bff', text: '#eef2ff', soft: '#cdd6fb', muted: '#93a2d8',
+    ink: '#020221', ink2: '#03033f', ink3: '#050568',
+    neon: '#ffff01', volt: '#3132fe', text: '#eeeeff', soft: '#cdcdfb', muted: '#9393d8',
     warn: '#ffb547', ok: '#4ade80',
   };
   const DISPLAY = "'Barlow Condensed', 'Arial Narrow', sans-serif";
@@ -110,15 +110,15 @@
 
     // ---- Background ----
     const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#13248a');
+    bg.addColorStop(0, '#080895');
     bg.addColorStop(0.45, C.ink2);
     bg.addColorStop(1, C.ink);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
     const glow = ctx.createRadialGradient(W / 2, 520, 40, W / 2, 520, 620);
-    glow.addColorStop(0, 'rgba(61,107,255,0.45)');
-    glow.addColorStop(1, 'rgba(61,107,255,0)');
+    glow.addColorStop(0, 'rgba(49,50,254,0.45)');
+    glow.addColorStop(1, 'rgba(49,50,254,0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
 
@@ -126,18 +126,18 @@
     ctx.save();
     ctx.lineCap = 'round';
     [[-60, 260, 12, 0.9], [-10, 300, 5, 0.5]].forEach(([x, len, wdt, a]) => {
-      ctx.strokeStyle = `rgba(212,255,26,${a})`; ctx.lineWidth = wdt;
+      ctx.strokeStyle = `rgba(255,255,1,${a})`; ctx.lineWidth = wdt;
       ctx.beginPath(); ctx.moveTo(x + 120, -20); ctx.lineTo(x - 40 + 120 - len * 0.5, len); ctx.stroke();
     });
     [[W + 40, 12, 0.9], [W + 90, 5, 0.5]].forEach(([x, wdt, a]) => {
-      ctx.strokeStyle = `rgba(212,255,26,${a})`; ctx.lineWidth = wdt;
+      ctx.strokeStyle = `rgba(255,255,1,${a})`; ctx.lineWidth = wdt;
       ctx.beginPath(); ctx.moveTo(x - 30, H - 150); ctx.lineTo(x - 110, H + 20); ctx.stroke();
     });
     ctx.restore();
 
     // Subtle pitch lines.
     ctx.save();
-    ctx.strokeStyle = 'rgba(140,160,255,0.07)';
+    ctx.strokeStyle = 'rgba(140,140,255,0.07)';
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(W / 2, 520, 360, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, 520); ctx.lineTo(W, 520); ctx.stroke();
@@ -147,7 +147,7 @@
     ctx.save();
     roundRect(ctx, 22, 22, W - 44, H - 44, 44);
     ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(140,160,255,0.35)';
+    ctx.strokeStyle = 'rgba(140,140,255,0.35)';
     ctx.stroke();
     ctx.restore();
 
@@ -165,7 +165,7 @@
     ctx.fillStyle = C.soft;
     ctx.fillText('OFFICIAL GAMER CARD', W - 76, 100);
 
-    ctx.fillStyle = 'rgba(212,255,26,0.8)';
+    ctx.fillStyle = 'rgba(255,255,1,0.8)';
     ctx.fillRect(76, 124, Math.min(brandW, 160), 5);
 
     const tName = String(tournament.name || 'eFootball Tournament').toUpperCase();
@@ -193,7 +193,7 @@
     const px = (W - PS) / 2;
     const py = 290;
     ctx.save();
-    ctx.shadowColor = 'rgba(212,255,26,0.55)';
+    ctx.shadowColor = 'rgba(255,255,1,0.55)';
     ctx.shadowBlur = 50;
     roundRect(ctx, px, py, PS, PS, 48);
     ctx.fillStyle = C.ink3;
@@ -219,8 +219,8 @@
       ctx.fillText(EF.utils.initials(player.player_name), W / 2, py + PS / 2 + PS * 0.16);
     }
     const shade = ctx.createLinearGradient(0, py + PS * 0.6, 0, py + PS);
-    shade.addColorStop(0, 'rgba(3,7,32,0)');
-    shade.addColorStop(1, 'rgba(3,7,32,0.55)');
+    shade.addColorStop(0, 'rgba(2,2,33,0)');
+    shade.addColorStop(1, 'rgba(2,2,33,0.55)');
     ctx.fillStyle = shade;
     ctx.fillRect(px, py, PS, PS);
     ctx.restore();
@@ -238,7 +238,7 @@
     ctx.fill();
     ctx.restore();
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#06102f';
+    ctx.fillStyle = '#030332';
     ctx.font = `800 20px ${BODY}`;
     ctx.fillText('ID NO', px - 36 + 85, py + 66);
     ctx.font = `italic 900 50px ${DISPLAY}`;
@@ -252,7 +252,7 @@
     const sx = px + PS - stW - 22;
     const sy = py + 24;
     roundRect(ctx, sx, sy, stW, 46, 23);
-    ctx.fillStyle = 'rgba(3,7,32,0.78)';
+    ctx.fillStyle = 'rgba(2,2,33,0.78)';
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = approved ? C.ok : C.warn;
@@ -301,16 +301,16 @@
     tiles.forEach(([label, value], i) => {
       const x = 60 + i * (tileW + gap);
       roundRect(ctx, x, tileY, tileW, 128, 24);
-      ctx.fillStyle = 'rgba(8,17,58,0.85)';
+      ctx.fillStyle = 'rgba(3,3,63,0.85)';
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(140,160,255,0.3)';
+      ctx.strokeStyle = 'rgba(140,140,255,0.3)';
       ctx.stroke();
       ctx.textAlign = 'left';
       ctx.fillStyle = C.muted;
       ctx.font = `700 22px ${BODY}`;
       ctx.fillText(label.toUpperCase(), x + 28, tileY + 46);
-      ctx.fillStyle = i === 0 ? '#9fb6ff' : C.text;
+      ctx.fillStyle = i === 0 ? '#9f9fff' : C.text;
       ctx.font = `700 40px ${DISPLAY}`;
       const vs = fit(ctx, value, (s) => `700 ${s}px ${DISPLAY}`, 46, 28, tileW - 56);
       ctx.font = `700 ${vs}px ${DISPLAY}`;
@@ -318,7 +318,7 @@
     });
 
     // ---- Footer ----
-    ctx.fillStyle = 'rgba(140,160,255,0.18)';
+    ctx.fillStyle = 'rgba(140,140,255,0.18)';
     ctx.fillRect(60, H - 128, W - 120, 2);
     ctx.textAlign = 'left';
     ctx.fillStyle = C.muted;

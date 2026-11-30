@@ -100,7 +100,7 @@
                 'Disconnections: replay the remaining time with the same score.',
                 'Respect opponents. Abuse leads to disqualification.',
               ].filter((r) => !list.includes(r)).map((r) => `
-                <button type="button" class="text-left text-sm text-soft rounded-lg border border-white/5 bg-black/20 px-3 py-2 hover:border-[#d4ff1a]/50 hover:text-white transition-colors" data-suggest="${e(r)}">${ui.icon('plus', 'w-3.5 h-3.5 inline -mt-0.5 mr-1 text-neon')}${e(r)}</button>`).join('')}
+                <button type="button" class="text-left text-sm text-soft rounded-lg border border-white/5 bg-black/20 px-3 py-2 hover:border-[#ffff01]/50 hover:text-white transition-colors" data-suggest="${e(r)}">${ui.icon('plus', 'w-3.5 h-3.5 inline -mt-0.5 mr-1 text-neon')}${e(r)}</button>`).join('')}
             </div>
           </aside>
         </div>`;
