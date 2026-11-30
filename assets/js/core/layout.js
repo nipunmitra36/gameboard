@@ -71,7 +71,10 @@
           <div>
             <p class="font-display font-bold uppercase tracking-[.18em] text-xs text-subtle">Compete</p>
             <p class="text-sm text-muted mt-4 leading-relaxed">Register your squad and take your place on the leaderboard.</p>
-            <button type="button" class="btn btn-secondary btn-sm mt-4" data-action="join">${ui.icon('user-plus', '')}Join Now</button>
+            <div class="flex flex-wrap gap-2.5 mt-4">
+              <button type="button" class="btn btn-secondary btn-sm" data-action="join">${ui.icon('user-plus', '')}Join Now</button>
+              <button type="button" class="btn btn-outline btn-sm" data-action="message-admin">${ui.icon('message-square-text', '')}Message to admin</button>
+            </div>
           </div>
         </div>
         <div class="border-t border-white/5">
@@ -146,6 +149,61 @@
       });
     },
   };
+
+  /** Footer "Message to admin": title + message (+ optional name/contact), saved for the admin panel. */
+  function openMessageAdmin() {
+    const modal = ui.modal({
+      title: 'Message to admin',
+      size: 'md',
+      body: `
+        <form novalidate class="grid gap-4" data-msg-form>
+          <p class="text-sm text-muted -mt-1">Questions, result problems or suggestions. Only the tournament admin can read this.</p>
+          <div data-form-alert hidden></div>
+          ${ui.field({ name: 'title', label: 'Title', icon: 'type', required: true, maxlength: 120, placeholder: 'e.g. Wrong score in Round 2' })}
+          ${ui.field({ name: 'message', label: 'Message', as: 'textarea', rows: 6, required: true, maxlength: 2000, placeholder: 'Write your message…' })}
+          ${ui.field({ name: 'contact', label: 'Your name / eFootball username (optional)', icon: 'user-round', maxlength: 120, placeholder: 'So the admin knows who sent it' })}
+          <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
+          <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+            <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+            <button type="submit" class="btn btn-primary" data-submit>${ui.icon('send', '')}Send message</button>
+          </div>
+        </form>`,
+    });
+    const form = modal.body.querySelector('[data-msg-form]');
+    ui.liveClear(form);
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const values = ui.readForm(form);
+      const r = EF.utils.rules;
+      const errors = EF.utils.validate(values, {
+        title: [r.required('Title'), r.length('Title', 2, 120)],
+        message: [r.required('Message'), r.length('Message', 2, 2000)],
+        contact: [r.maxLength('Name / contact', 120)],
+      });
+      if (Object.keys(errors).length) { ui.showErrors(form, errors); return; }
+      if (values.website) { modal.close(); return; } // bot trap
+      const btn = form.querySelector('[data-submit]');
+      ui.setLoading(btn, true, 'Sending');
+      try {
+        await EF.api.sendAdminMessage(values);
+        modal.setBody(`
+          <div class="text-center py-4">
+            <div class="state__icon mx-auto !text-[#4ade80]">${ui.icon('mail-check')}</div>
+            <h3 class="font-display text-2xl font-bold uppercase text-white mt-4">Message sent</h3>
+            <p class="text-sm text-muted mt-2">Thanks! The admin will see it in the control panel.</p>
+            <button type="button" class="btn btn-primary mt-6" data-close>Done</button>
+          </div>`);
+      } catch (err) {
+        console.error(err);
+        ui.setLoading(btn, false);
+        ui.formAlert(form, EF.api.friendlyError(err));
+      }
+    });
+  }
+
+  document.addEventListener('click', (ev) => {
+    if (ev.target.closest('[data-action="message-admin"]')) openMessageAdmin();
+  });
 
   /** Page bootstrap: render chrome, bind global actions, run the page module. */
   EF.boot = function (pageFn) {

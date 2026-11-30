@@ -241,5 +241,40 @@ exception
 end;
 $$;
 
+-- ---------------------------------------------------------------------
+--  admin_messages (send via RPC only; admins read / mark read / delete)
+-- ---------------------------------------------------------------------
+alter table public.admin_messages enable row level security;
+revoke all on public.admin_messages from anon;
+revoke insert, truncate on public.admin_messages from authenticated;
+grant select, update, delete on public.admin_messages to authenticated;
+grant execute on function public.send_admin_message(text, text, text, text) to anon, authenticated;
+
+drop policy if exists admin_messages_admin_read   on public.admin_messages;
+drop policy if exists admin_messages_admin_update on public.admin_messages;
+drop policy if exists admin_messages_admin_delete on public.admin_messages;
+
+create policy admin_messages_admin_read on public.admin_messages
+  for select to authenticated
+  using (public.is_admin());
+
+create policy admin_messages_admin_update on public.admin_messages
+  for update to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+create policy admin_messages_admin_delete on public.admin_messages
+  for delete to authenticated
+  using (public.is_admin());
+
+do $$
+begin
+  execute 'alter publication supabase_realtime add table public.admin_messages';
+exception
+  when duplicate_object then null;
+  when undefined_object then null;
+end;
+$$;
+
 -- Make the new tables and functions visible to the API immediately.
 notify pgrst, 'reload schema';

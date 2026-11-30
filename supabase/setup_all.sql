@@ -1023,17 +1023,110 @@ exception
 end;
 $$;
 
+-- ---------------------------------------------------------------------
+--  admin_messages — "Message to admin" from the site footer.
+--  Visitors can only send (through send_admin_message); only admins read.
+-- ---------------------------------------------------------------------
+create table if not exists public.admin_messages (
+  id         uuid primary key default gen_random_uuid(),
+  title      text not null check (char_length(btrim(title)) between 2 and 120),
+  message    text not null check (char_length(btrim(message)) between 2 and 2000),
+  contact    text check (contact is null or char_length(contact) <= 120),
+  page       text check (page is null or char_length(page) <= 200),
+  is_read    boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists admin_messages_listing_idx
+  on public.admin_messages (created_at desc);
+
+create or replace function public.send_admin_message(
+  p_title   text,
+  p_message text,
+  p_contact text default null,
+  p_page    text default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_title   text := btrim(regexp_replace(coalesce(p_title, ''), '\s+', ' ', 'g'));
+  v_message text := btrim(coalesce(p_message, ''));
+  v_contact text := nullif(btrim(coalesce(p_contact, '')), '');
+  v_page    text := left(nullif(btrim(coalesce(p_page, '')), ''), 200);
+  v_id      uuid;
+begin
+  if char_length(v_title) not between 2 and 120 then
+    raise exception 'INVALID_MESSAGE_TITLE' using errcode = '22023';
+  end if;
+  if char_length(v_message) not between 2 and 2000 then
+    raise exception 'INVALID_MESSAGE_BODY' using errcode = '22023';
+  end if;
+  if v_contact is not null and char_length(v_contact) > 120 then
+    raise exception 'INVALID_MESSAGE_CONTACT' using errcode = '22023';
+  end if;
+  -- Flood guard: the whole site accepts at most 20 messages per 10 minutes.
+  if (select count(*) from public.admin_messages
+       where created_at > now() - interval '10 minutes') >= 20 then
+    raise exception 'MESSAGE_RATE_LIMIT' using errcode = 'P0001';
+  end if;
+
+  insert into public.admin_messages (title, message, contact, page)
+  values (v_title, v_message, v_contact, v_page)
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+revoke execute on function public.send_admin_message(text, text, text, text) from public;
+
+-- ---------------------------------------------------------------------
+--  admin_messages (send via RPC only; admins read / mark read / delete)
+-- ---------------------------------------------------------------------
+alter table public.admin_messages enable row level security;
+revoke all on public.admin_messages from anon;
+revoke insert, truncate on public.admin_messages from authenticated;
+grant select, update, delete on public.admin_messages to authenticated;
+grant execute on function public.send_admin_message(text, text, text, text) to anon, authenticated;
+
+drop policy if exists admin_messages_admin_read   on public.admin_messages;
+drop policy if exists admin_messages_admin_update on public.admin_messages;
+drop policy if exists admin_messages_admin_delete on public.admin_messages;
+
+create policy admin_messages_admin_read on public.admin_messages
+  for select to authenticated
+  using (public.is_admin());
+
+create policy admin_messages_admin_update on public.admin_messages
+  for update to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+create policy admin_messages_admin_delete on public.admin_messages
+  for delete to authenticated
+  using (public.is_admin());
+
+do $$
+begin
+  execute 'alter publication supabase_realtime add table public.admin_messages';
+exception
+  when duplicate_object then null;
+  when undefined_object then null;
+end;
+$$;
+
 -- Make the new tables and functions visible to the API immediately.
 notify pgrst, 'reload schema';
 
 
 -- ---------------------------------------------------------------------
---  Confirmation: you should see 7 tables, 2 views and 7 functions below.
+--  Confirmation: you should see 8 tables, 2 views and 8 functions below.
 -- ---------------------------------------------------------------------
 select 'table' as kind, table_name as name
   from information_schema.tables
  where table_schema = 'public' and table_type = 'BASE TABLE'
-   and table_name in ('tournaments', 'players', 'matches', 'point_adjustments', 'admin_users', 'news_posts', 'announcements')
+   and table_name in ('tournaments', 'players', 'matches', 'point_adjustments', 'admin_users', 'news_posts', 'announcements', 'admin_messages')
 union all
 select 'view', table_name
   from information_schema.views
@@ -1044,6 +1137,6 @@ select 'function', routine_name
  where routine_schema = 'public' and routine_name in (
    'register_player', 'is_admin', 'import_backup',
    'get_my_player_profile', 'update_my_player_profile', 'lookup_player_profile',
-   'update_player_profile_by_email'
+   'update_player_profile_by_email', 'send_admin_message'
  )
 order by 1, 2;

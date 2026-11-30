@@ -22,6 +22,10 @@
     ADJUSTMENT_PLAYER_INVALID: 'The selected player does not belong to this tournament.',
     IMPORT_REQUIRES_EMPTY_DATABASE: 'Backup import only works when the Supabase tournament and news tables are empty. No existing records were changed.',
     INVALID_BACKUP: 'This file is not a valid eFootball tournament backup.',
+    INVALID_MESSAGE_TITLE: 'The title must be 2–120 characters.',
+    INVALID_MESSAGE_BODY: 'The message must be 2–2000 characters.',
+    INVALID_MESSAGE_CONTACT: 'Name / contact must be 120 characters or fewer.',
+    MESSAGE_RATE_LIMIT: 'Too many messages were sent just now. Please try again in a few minutes.',
   };
 
   class AppError extends Error {
@@ -177,6 +181,16 @@
         .order('is_pinned', { ascending: false })
         .order('created_at', { ascending: false }))) || [];
       return posts.filter((post) => !post.expires_at || new Date(post.expires_at) > new Date());
+    },
+
+    /** Footer "Message to admin". */
+    async sendAdminMessage({ title, message, contact }) {
+      return run(db().rpc('send_admin_message', {
+        p_title: EF.utils.clean(title),
+        p_message: String(message || '').trim(),
+        p_contact: EF.utils.clean(contact) || null,
+        p_page: location.pathname.split('/').pop() || 'index.html',
+      }));
     },
 
     /** Active image announcements for the home page, newest first. */
@@ -406,6 +420,23 @@
 
     async deleteNewsPost(id) {
       return run(db().from('news_posts').delete().eq('id', id));
+    },
+
+    async listMessages() {
+      return (await run(db().from('admin_messages').select('*')
+        .order('created_at', { ascending: false }))) || [];
+    },
+
+    async countUnreadMessages() {
+      return ((await run(db().from('admin_messages').select('id').eq('is_read', false))) || []).length;
+    },
+
+    async setMessagesRead(ids, isRead) {
+      return run(db().from('admin_messages').update({ is_read: isRead }).in('id', ids));
+    },
+
+    async deleteMessages(ids) {
+      return run(db().from('admin_messages').delete().in('id', ids));
     },
 
     async listAnnouncements() {

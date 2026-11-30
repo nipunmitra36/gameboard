@@ -1771,3 +1771,10 @@ a:hover > .ef-logo { filter: drop-shadow(0 0 12px rgba(var(--neon-rgb), 0.6)); }
 .glass.match-card.status-completed footer { border-top-color: rgba(74, 222, 128, 0.18); }
 .glass.match-card.status-completed .scoreline { background: rgba(3, 30, 20, 0.6); border-color: rgba(74, 222, 128, 0.35); }
 .match-card .text-center > .draw-chip { display: table; margin: 6px auto 0; }
+
+/* ---------- Admin: messages inbox ---------- */
+.msg-card { position: relative; padding: 16px 18px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.07); background: rgba(0, 0, 0, 0.2); }
+.msg-card.is-unread { border-color: rgba(var(--neon-rgb), 0.4); background: linear-gradient(90deg, rgba(var(--neon-rgb), 0.07), rgba(0, 0, 0, 0.2) 40%); }
+.msg-card.is-unread::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--neon); }
+.msg-card__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 8px var(--neon); flex-shrink: 0; }
+.msg-card__body { white-space: pre-line; overflow-wrap: anywhere; }

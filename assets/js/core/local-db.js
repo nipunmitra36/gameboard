@@ -11,11 +11,11 @@
 
   const DB_KEY = 'ef_local_db_v1';
   const SESSION_KEY = 'ef_local_session_v1';
-  const TABLES = ['tournaments', 'players', 'matches', 'point_adjustments', 'admin_users', 'news_posts', 'announcements'];
+  const TABLES = ['tournaments', 'players', 'matches', 'point_adjustments', 'admin_users', 'news_posts', 'announcements', 'admin_messages'];
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   /* ---------------- storage ---------------- */
-  const empty = () => ({ version: 1, tournaments: [], players: [], matches: [], point_adjustments: [], admin_users: [], news_posts: [], announcements: [], accounts: [] });
+  const empty = () => ({ version: 1, tournaments: [], players: [], matches: [], point_adjustments: [], admin_users: [], news_posts: [], announcements: [], admin_messages: [], accounts: [] });
 
   function read() {
     try {
@@ -111,6 +111,8 @@
         return data.news_posts.filter((post) => admin || !post.expires_at || new Date(post.expires_at) > new Date());
       case 'announcements':
         return data.announcements.filter((a) => admin || a.is_active);
+      case 'admin_messages':
+        return admin ? data.admin_messages : [];
       case 'players': case 'point_adjustments': return admin ? data[table] : [];
       case 'admin_users': { const s = getSession(); return s ? data.admin_users.filter((a) => a.user_id === s.user.id || admin) : []; }
       default: throw dbError(`Could not find the table 'public.${table}'`, 'PGRST205');
@@ -194,6 +196,7 @@
     point_adjustments: () => ({}),
     news_posts: () => ({ post_type: 'news', is_pinned: false, expires_at: null }),
     announcements: () => ({ is_active: true }),
+    admin_messages: () => ({ is_read: false, contact: null, page: null }),
   };
 
   function applyInsert(data, table, values) {
@@ -322,6 +325,19 @@
     await Promise.resolve();
     try {
       if (name === 'is_admin') return { data: isAdmin(), error: null };
+      if (name === 'send_admin_message') {
+        const data = read();
+        const title = String(args.p_title || '').replace(/\s+/g, ' ').trim();
+        const message = String(args.p_message || '').trim();
+        const contact = String(args.p_contact || '').trim() || null;
+        if (title.length < 2 || title.length > 120) throw dbError('INVALID_MESSAGE_TITLE', '22023');
+        if (message.length < 2 || message.length > 2000) throw dbError('INVALID_MESSAGE_BODY', '22023');
+        if (contact && contact.length > 120) throw dbError('INVALID_MESSAGE_CONTACT', '22023');
+        const row = { ...DEFAULTS.admin_messages(), id: uuid(), title, message, contact, page: args.p_page || null, created_at: now() };
+        data.admin_messages.push(row);
+        write(data);
+        return { data: row.id, error: null };
+      }
       if (name !== 'register_player') throw dbError(`Could not find the function public.${name}`, 'PGRST202');
 
       const data = read();

@@ -15,6 +15,7 @@
     { id: 'rules', label: 'Rules', icon: 'book-open' },
     { id: 'news', label: 'News & Notices', icon: 'newspaper' },
     { id: 'announcements', label: 'Announcements', icon: 'megaphone' },
+    { id: 'messages', label: 'Messages', icon: 'mail', badge: (s) => s.unreadMessages || 0 },
     { id: 'settings', label: 'Settings', icon: 'settings' },
   ];
 
@@ -108,6 +109,10 @@
 
   /* ---------------- Data ---------------- */
   admin.reload = async function () {
+    // Unread "Message to admin" count for the sidebar badge (0 if the table is not set up yet).
+    api.admin.countUnreadMessages().then((n) => {
+      if (state.unreadMessages !== n) { state.unreadMessages = n; renderChrome(); }
+    }).catch(() => {});
     const tournament = await api.admin.getTournament();
     state.tournament = tournament;
     if (!tournament) {
@@ -178,7 +183,7 @@
       if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
 
-    if (!state.tournament && !['settings', 'news', 'announcements'].includes(admin.current)) {
+    if (!state.tournament && !['settings', 'news', 'announcements', 'messages'].includes(admin.current)) {
       view.innerHTML = `<div class="glass">${ui.state.empty({
         icon: 'trophy',
         title: 'No tournament yet',
@@ -297,7 +302,7 @@
     if (!unwatch) {
       unwatch = api.watch({
         key: 'admin',
-        tables: ['players', 'matches', 'point_adjustments', 'tournaments', 'news_posts', 'announcements'],
+        tables: ['players', 'matches', 'point_adjustments', 'tournaments', 'news_posts', 'announcements', 'admin_messages'],
         onChange: onRemoteChange,
       });
     }
