@@ -811,7 +811,7 @@ begin
   if char_length(v_message) not between 2 and 2000 then
     raise exception 'INVALID_MESSAGE_BODY' using errcode = '22023';
   end if;
-  if v_contact is not null and char_length(v_contact) > 120 then
+  if v_contact is null or char_length(v_contact) not between 2 and 120 then
     raise exception 'INVALID_MESSAGE_CONTACT' using errcode = '22023';
   end if;
   -- Flood guard: the whole site accepts at most 20 messages per 10 minutes.

@@ -24,7 +24,7 @@
     INVALID_BACKUP: 'This file is not a valid eFootball tournament backup.',
     INVALID_MESSAGE_TITLE: 'The title must be 2–120 characters.',
     INVALID_MESSAGE_BODY: 'The message must be 2–2000 characters.',
-    INVALID_MESSAGE_CONTACT: 'Name / contact must be 120 characters or fewer.',
+    INVALID_MESSAGE_CONTACT: 'Enter your name or eFootball username (2–120 characters).',
     MESSAGE_RATE_LIMIT: 'Too many messages were sent just now. Please try again in a few minutes.',
   };
 

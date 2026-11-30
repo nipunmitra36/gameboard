@@ -332,7 +332,7 @@
         const contact = String(args.p_contact || '').trim() || null;
         if (title.length < 2 || title.length > 120) throw dbError('INVALID_MESSAGE_TITLE', '22023');
         if (message.length < 2 || message.length > 2000) throw dbError('INVALID_MESSAGE_BODY', '22023');
-        if (contact && contact.length > 120) throw dbError('INVALID_MESSAGE_CONTACT', '22023');
+        if (!contact || contact.length < 2 || contact.length > 120) throw dbError('INVALID_MESSAGE_CONTACT', '22023');
         const row = { ...DEFAULTS.admin_messages(), id: uuid(), title, message, contact, page: args.p_page || null, created_at: now() };
         data.admin_messages.push(row);
         write(data);
