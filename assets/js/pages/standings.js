@@ -67,7 +67,7 @@ EF.boot(async function standingsPage() {
         .map(([label, pts]) => `<span class="meta-chip"><strong class="text-white font-display text-base">${e(pts)}</strong> pts · ${label}</span>`).join('');
       renderHighlights(d);
       el.table.innerHTML = d.standings.length
-        ? ui.standingsTable(d.standings, { showForm: true })
+        ? `<p class="table-scroll-hint">${ui.icon('move-horizontal', '')}Swipe the table sideways to see all columns</p>${ui.standingsTable(d.standings, { showForm: true })}`
         : ui.state.empty({ icon: 'users', title: 'No approved players yet', message: 'Players appear in the table once their registration is approved.' });
       el.updated.textContent = `Last updated ${formatDateTime(d.loadedAt)}`;
       ui.icons();

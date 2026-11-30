@@ -1943,3 +1943,30 @@ body[data-page="admin"] .admin-topbar { background: rgba(2, 2, 60, 0.96); }
 /* Keep the hero video pause button clear of the floating button. */
 .hero-video-toggle { right: auto; left: 16px; }
 @media (min-width: 1024px) { .hero-video-toggle { left: auto; right: 96px; } }
+
+/* ---------- Point Table page: horizontal (X) scroll ---------- */
+#standings-table .table-wrap { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--neon) rgba(255, 255, 255, 0.08); }
+#standings-table .table-wrap::-webkit-scrollbar { height: 8px; }
+#standings-table .table-wrap::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.06); border-radius: 99px; }
+#standings-table .table-wrap::-webkit-scrollbar-thumb { background: var(--neon); border-radius: 99px; }
+#standings-table .ef-table { width: 100%; min-width: max-content; }
+#standings-table .ef-table th, #standings-table .ef-table td { white-space: nowrap; }
+/* Pos + Player stay pinned while the numbers scroll. */
+#standings-table .ef-table th:nth-child(1), #standings-table .ef-table td:nth-child(1) { position: sticky; left: 0; z-index: 2; width: 56px; min-width: 56px; }
+#standings-table .ef-table th:nth-child(2), #standings-table .ef-table td:nth-child(2) { position: sticky; left: 56px; z-index: 2; box-shadow: 8px 0 12px -10px rgba(0, 0, 30, 0.9); }
+#standings-table .ef-table tbody td:nth-child(1), #standings-table .ef-table tbody td:nth-child(2) { background: #000082; }
+#standings-table .ef-table thead th:nth-child(1), #standings-table .ef-table thead th:nth-child(2) { background: #00006e; }
+#standings-table .ef-table tbody tr:hover td:nth-child(1), #standings-table .ef-table tbody tr:hover td:nth-child(2) { background: #06068e; }
+.table-scroll-hint { display: none; }
+@media (max-width: 899px) {
+  .table-scroll-hint { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 8px 14px 0; font-size: 12px; font-weight: 600; color: var(--text-soft); }
+  .table-scroll-hint svg { width: 14px; height: 14px; color: var(--neon); }
+}
+@media (max-width: 639px) {
+  /* Phones: only the Player column stays pinned so the numbers have room. */
+  #standings-table .ef-table th:nth-child(1), #standings-table .ef-table td:nth-child(1) { position: static; width: 44px; min-width: 44px; }
+  #standings-table .ef-table th:nth-child(2), #standings-table .ef-table td:nth-child(2) { left: 0; }
+  #standings-table .ef-table td:nth-child(2) > div { min-width: 0; }
+  #standings-table .ef-table td:nth-child(2) p { max-width: 104px; }
+  #standings-table .ef-table th, #standings-table .ef-table td { padding-left: 10px; padding-right: 10px; }
+}
