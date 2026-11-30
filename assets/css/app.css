@@ -1837,3 +1837,19 @@ body[data-page="admin"] .admin-topbar { background: rgba(2, 2, 60, 0.96); }
 /* Point Table: the 4 rows spread over the same height as the match lists. */
 #home-table { display: flex; flex-direction: column; }
 #home-table > .top-list { flex: 1; grid-auto-rows: 1fr; }
+
+/* ---------- Registered Players: left / right buttons ---------- */
+.player-carousel { position: relative; }
+.player-carousel__nav { position: absolute; top: 50%; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transform: translateY(-50%); color: var(--on-neon); background: var(--neon); border: 2px solid rgba(3, 3, 50, 0.6); box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.8), 0 0 18px -6px rgba(var(--neon-rgb), 0.7); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s; }
+.player-carousel__nav svg { width: 24px; height: 24px; stroke-width: 2.6; }
+.player-carousel__nav--prev { left: -10px; }
+.player-carousel__nav--next { right: -10px; }
+.player-carousel__nav:hover { transform: translateY(-50%) scale(1.08); box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.8), 0 0 26px -4px rgba(var(--neon-rgb), 0.9); }
+.player-carousel__nav:active { transform: translateY(-50%) scale(0.95); }
+.player-carousel__nav:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 640px) {
+  .player-carousel__nav { width: 36px; height: 36px; }
+  .player-carousel__nav svg { width: 20px; height: 20px; }
+  .player-carousel__nav--prev { left: -6px; }
+  .player-carousel__nav--next { right: -6px; }
+}

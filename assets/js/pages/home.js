@@ -34,6 +34,8 @@ EF.boot(async function homePage() {
   let playersInterval = null;
   let playersResetTimeout = null;
   let playersAdvance = null;
+  let playersBack = null;
+  let playersNext = null;
   let playersCanRotate = false;
   let playersHovered = false;
   let playersFocused = false;
@@ -340,12 +342,17 @@ EF.boot(async function homePage() {
       slides.push(...latestPlayers.slice(0, playersVisibleCount).map((p, index) => slide(p, index, true)));
     }
 
+    const canSlide = latestPlayers.length > playersVisibleCount;
     el.players.innerHTML = `
       <div class="player-carousel__viewport">
         <div class="player-carousel__track">${slides.join('')}</div>
-      </div>`;
+      </div>
+      ${canSlide ? `
+      <button type="button" class="player-carousel__nav player-carousel__nav--prev" data-carousel="prev" aria-label="Previous players">${ui.icon('chevron-left', '')}</button>
+      <button type="button" class="player-carousel__nav player-carousel__nav--next" data-carousel="next" aria-label="Next players">${ui.icon('chevron-right', '')}</button>` : ''}`;
+    ui.icons();
 
-    if (latestPlayers.length <= playersVisibleCount || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!canSlide) return;
 
     const track = el.players.querySelector('.player-carousel__track');
     const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0;
@@ -381,10 +388,34 @@ EF.boot(async function homePage() {
         }, 550);
       }
     };
-    playersCanRotate = true;
+    playersBack = () => {
+      if (playersResetTimeout) { window.clearTimeout(playersResetTimeout); playersResetTimeout = null; }
+      if (index === 0) {
+        // Jump (unseen) to the cloned copy at the end, then slide back one.
+        index = latestPlayers.length;
+        moveTo(false);
+      }
+      index -= 1;
+      moveTo(true);
+    };
+    playersNext = () => {
+      if (playersResetTimeout) { window.clearTimeout(playersResetTimeout); playersResetTimeout = null; index = 0; moveTo(false); }
+      playersAdvance();
+    };
+    playersCanRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     updateSlides();
     startPlayersCarousel();
   }
+
+  el.players.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('[data-carousel]');
+    if (!btn) return;
+    ev.preventDefault();
+    if (btn.dataset.carousel === 'prev') { if (playersBack) playersBack(); } else if (playersNext) playersNext();
+    // Restart the auto-slide timer so it doesn't jump right after a manual move.
+    stopPlayersCarousel();
+    syncPlayersCarousel();
+  });
 
   function stopPlayersCarousel() {
     if (playersInterval) window.clearInterval(playersInterval);
@@ -396,6 +427,8 @@ EF.boot(async function homePage() {
     if (playersResetTimeout) window.clearTimeout(playersResetTimeout);
     playersResetTimeout = null;
     playersAdvance = null;
+    playersBack = null;
+    playersNext = null;
     playersCanRotate = false;
     playersVisibleCount = 0;
     latestPlayers = [];
