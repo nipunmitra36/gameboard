@@ -78,8 +78,8 @@
         </div>
         <div class="border-t border-white/5">
           <div class="container-ef py-5 flex flex-col lg:flex-row gap-2 lg:items-center justify-between text-xs text-subtle">
-            <p>&copy; ${year} ${e(siteName())}. All rights reserved.</p>
-            <p class="text-sm text-soft">Development by <a href="https://nipunmitra.netlify.app/" target="_blank" rel="noopener noreferrer" class="font-display font-extrabold italic text-neon text-base hover:underline underline-offset-4" title="Visit Nipun Mitra's portfolio">Nipun Mitra</a></p>
+            <p>Copyright &copy; ${year} ${e(siteName())}. All rights reserved.</p>
+            <p class="text-sm text-soft">Development by <a href="https://nipunmitra.netlify.app/" target="_blank" rel="noopener noreferrer" class="font-display font-extrabold italic text-neon text-base hover:underline underline-offset-4" title="Visit ThemeToptal">ThemeToptal</a></p>
             <p>Community tournament. Not affiliated with or endorsed by KONAMI.</p>
           </div>
         </div>
