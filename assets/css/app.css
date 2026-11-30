@@ -1997,3 +1997,7 @@ button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-
 .ef-tip .ef-tip__head { font-family: var(--font-display); font-weight: 800; font-size: 14px; letter-spacing: 0.06em; color: var(--tone); margin-bottom: 3px; }
 .ef-tip::after { content: ''; position: absolute; left: var(--arrow-x, 50%); bottom: -6px; width: 10px; height: 10px; margin-left: -5px; background: #030332; border-right: 1px solid rgba(255, 255, 255, 0.16); border-bottom: 1px solid rgba(255, 255, 255, 0.16); transform: rotate(45deg); }
 .ef-tip.is-below::after { bottom: auto; top: -6px; border: 0; border-left: 3px solid var(--tone); border-top: 3px solid var(--tone); }
+
+/* Fixtures: player filter dropdown */
+.select.has-icon { padding-left: 44px; }
+#fixture-player { font-weight: 600; cursor: pointer; }

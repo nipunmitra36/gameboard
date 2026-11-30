@@ -31,9 +31,11 @@
     <div class="mt-8 flex flex-col md:flex-row md:items-center gap-3 reveal reveal-2">
       <div class="scroll-x flex-1 -mx-4 px-4 md:mx-0 md:px-0" role="tablist" aria-label="Filter by match status" id="status-tabs"></div>
       <div class="relative md:w-72 shrink-0">
-        <span class="input-icon"><i data-lucide="search"></i></span>
-        <label for="fixture-search" class="sr-only">Search by player or team</label>
-        <input id="fixture-search" type="search" class="input has-icon" placeholder="Search player or team" autocomplete="off">
+        <span class="input-icon"><i data-lucide="user-round"></i></span>
+        <label for="fixture-player" class="sr-only">Filter by player</label>
+        <select id="fixture-player" class="select has-icon">
+          <option value="">All players</option>
+        </select>
       </div>
     </div>
 
