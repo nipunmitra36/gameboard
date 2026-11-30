@@ -233,7 +233,7 @@ EF.boot(async function homePage() {
       ? `<span class="block">${e(words.slice(0, cut).join(' '))}</span><span class="block text-white">${e(words.slice(cut).join(' '))}</span>`
       : e(t.name);
     el.season.textContent = t.season || 'Tournament Season';
-    el.desc.textContent = t.description || 'Register your squad, follow every fixture and watch the point table update the moment results land.';
+    el.desc.textContent = t.description || 'Register your squad.';
     el.champ.textContent = t.name;
     renderCountdown(t.start_date);
 

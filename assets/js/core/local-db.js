@@ -39,7 +39,7 @@
       id: uuid(), created_at: now(), updated_at: now(),
       name: clean(cfg.DEFAULT_TOURNAMENT_NAME) || 'eFootball Tournament',
       season: 'Season 1',
-      description: 'Register your squad, follow every fixture and watch the point table update the moment results land.',
+      description: 'Register your squad.',
       is_active: true,
       is_published: true,
       registration_open: true,
