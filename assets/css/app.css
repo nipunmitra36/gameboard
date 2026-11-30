@@ -2001,3 +2001,9 @@ button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-
 /* Fixtures: player filter dropdown */
 .select.has-icon { padding-left: 44px; }
 #fixture-player { font-weight: 600; cursor: pointer; }
+
+/* Announcements: image fills the whole card (no empty space). Full image still opens on click. */
+.banner__bg { display: none; }
+.banner__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.banner:hover .banner__img { transform: scale(1.03); }
+.banner__img { transition: transform 0.4s ease; }
