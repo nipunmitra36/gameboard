@@ -73,8 +73,8 @@
       row.gd = row.gf - row.ga;
       row.base = row.wins * W + row.draws * D + row.losses * L;
       row.points = row.base + row.adjustment;
-      row.form = row.form.slice(-5).reverse();
-      row.formMatches = row.formMatches.slice(-5).reverse();
+      row.form = row.form.slice().reverse();
+      row.formMatches = row.formMatches.slice().reverse();
       return row;
     });
 

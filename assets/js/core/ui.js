@@ -708,7 +708,7 @@
               <th class="num" scope="col" title="Goal difference">GD</th>
               ${showAdjustment ? '<th class="num" scope="col" title="Manual point adjustment">Adj</th>' : ''}
               <th class="num" scope="col" title="Points">Pts</th>
-              ${showForm && !compact ? '<th scope="col" title="Last five matches, most recent first">Form</th>' : ''}
+              ${showForm && !compact ? '<th scope="col" title="Every match played, most recent first">Form</th>' : ''}
             </tr>
           </thead>
           <tbody>
