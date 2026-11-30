@@ -1970,3 +1970,30 @@ body[data-page="admin"] .admin-topbar { background: rgba(2, 2, 60, 0.96); }
   #standings-table .ef-table td:nth-child(2) p { max-width: 104px; }
   #standings-table .ef-table th, #standings-table .ef-table td { padding-left: 10px; padding-right: 10px; }
 }
+
+/* ---------- Form pills: match tooltip ---------- */
+button.form-pill { border: 0; padding: 0; cursor: help; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-2px) scale(1.08); box-shadow: 0 0 0 2px #fff; outline: none; }
+.ef-tip {
+  --tone: var(--neon);
+  position: fixed;
+  z-index: 95;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #030332;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: 3px solid var(--tone);
+  box-shadow: 0 16px 34px -12px rgba(0, 0, 0, 0.9);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #fff;
+  pointer-events: none;
+}
+.ef-tip[data-tone="W"] { --tone: #4ade80; }
+.ef-tip[data-tone="D"] { --tone: #ececff; }
+.ef-tip[data-tone="L"] { --tone: #ff0082; }
+.ef-tip p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ef-tip .ef-tip__head { font-family: var(--font-display); font-weight: 800; font-size: 14px; letter-spacing: 0.06em; color: var(--tone); margin-bottom: 3px; }
+.ef-tip::after { content: ''; position: absolute; left: var(--arrow-x, 50%); bottom: -6px; width: 10px; height: 10px; margin-left: -5px; background: #030332; border-right: 1px solid rgba(255, 255, 255, 0.16); border-bottom: 1px solid rgba(255, 255, 255, 0.16); transform: rotate(45deg); }
+.ef-tip.is-below::after { bottom: auto; top: -6px; border: 0; border-left: 3px solid var(--tone); border-top: 3px solid var(--tone); }

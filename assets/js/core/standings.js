@@ -30,25 +30,38 @@
         gf: 0, ga: 0, gd: 0,
         base: 0, adjustment: 0, points: 0,
         form: [],
+        formMatches: [],
       });
     });
 
-    const record = (row, scored, conceded) => {
+    const byId = new Map(players.map((p) => [p.id, p]));
+    const record = (row, scored, conceded, m, opponentId, home) => {
       if (!row) return;
       row.played += 1;
       row.gf += scored;
       row.ga += conceded;
-      if (scored > conceded) { row.wins += 1; row.form.push('W'); }
-      else if (scored === conceded) { row.draws += 1; row.form.push('D'); }
-      else { row.losses += 1; row.form.push('L'); }
+      let result;
+      if (scored > conceded) { row.wins += 1; result = 'W'; }
+      else if (scored === conceded) { row.draws += 1; result = 'D'; }
+      else { row.losses += 1; result = 'L'; }
+      row.form.push(result);
+      // Details for the Form tooltip.
+      const opp = byId.get(opponentId) || (home ? m.away : m.home) || null;
+      row.formMatches.push({
+        result, scored, conceded, home,
+        round: m.round || null,
+        date: m.scheduled_at,
+        opponent: opp ? opp.player_name : 'Opponent',
+        opponentTeam: opp ? opp.team_name : '',
+      });
     };
 
     matches
       .filter(isScored)
       .sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at))
       .forEach((m) => {
-        record(rows.get(m.home_player_id), m.home_score, m.away_score);
-        record(rows.get(m.away_player_id), m.away_score, m.home_score);
+        record(rows.get(m.home_player_id), m.home_score, m.away_score, m, m.away_player_id, true);
+        record(rows.get(m.away_player_id), m.away_score, m.home_score, m, m.home_player_id, false);
       });
 
     adjustments.forEach((a) => {
@@ -61,6 +74,7 @@
       row.base = row.wins * W + row.draws * D + row.losses * L;
       row.points = row.base + row.adjustment;
       row.form = row.form.slice(-5).reverse();
+      row.formMatches = row.formMatches.slice(-5).reverse();
       return row;
     });
 

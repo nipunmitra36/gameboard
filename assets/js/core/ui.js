@@ -599,9 +599,70 @@
       </article>`;
   };
 
-  ui.formPills = (form) => (form && form.length
-    ? `<span class="form-pills">${form.map((r) => `<span class="form-pill form-${r}" title="${{ W: 'Win', D: 'Draw', L: 'Loss' }[r]}">${r}</span>`).join('')}</span>`
+  /** Last-5 form pills. With `details` (from standings formMatches) each pill gets a match tooltip. */
+  ui.formPills = (form, details = []) => (form && form.length
+    ? `<span class="form-pills">${form.map((r, i) => {
+      const word = { W: 'Win', D: 'Draw', L: 'Loss' }[r];
+      const d = details[i];
+      if (!d) return `<span class="form-pill form-${r}" title="${word}">${r}</span>`;
+      const lines = [
+        `vs ${d.opponent}${d.opponentTeam ? ` (${d.opponentTeam})` : ''}`,
+        `Score ${d.scored} – ${d.conceded} · ${d.home ? 'Home' : 'Away'}`,
+        EF.utils.formatDateTime(d.date),
+      ].join('\n');
+      const head = `${word.toUpperCase()}${d.round ? ` · Round ${d.round}` : ''}`;
+      return `<button type="button" class="form-pill form-${r}" data-tip-head="${e(head)}" data-tip="${e(lines)}" data-tip-tone="${r}" aria-label="${e(`${head}. ${lines.replace(/\n/g, '. ')}`)}">${r}</button>`;
+    }).join('')}</span>`
     : '<span class="text-subtle">—</span>');
+
+  /* Floating tooltip for [data-tip] (fixed to the viewport so scroll boxes never cut it off). */
+  (function tooltips() {
+    let tip = null;
+    let owner = null;
+    let shownAt = 0;
+    const hide = () => { if (tip) tip.hidden = true; owner = null; };
+    const show = (el) => {
+      if (!tip) {
+        tip = document.createElement('div');
+        tip.className = 'ef-tip';
+        tip.setAttribute('role', 'tooltip');
+        tip.hidden = true;
+        document.body.appendChild(tip);
+      }
+      owner = el;
+      shownAt = Date.now();
+      tip.dataset.tone = el.dataset.tipTone || '';
+      tip.innerHTML = `${el.dataset.tipHead ? `<p class="ef-tip__head">${e(el.dataset.tipHead)}</p>` : ''}${String(el.dataset.tip || '').split('\n').map((l) => `<p>${e(l)}</p>`).join('')}`;
+      tip.hidden = false;
+      const r = el.getBoundingClientRect();
+      const t = tip.getBoundingClientRect();
+      let left = r.left + r.width / 2 - t.width / 2;
+      left = Math.max(8, Math.min(left, window.innerWidth - t.width - 8));
+      let top = r.top - t.height - 10;
+      tip.classList.toggle('is-below', top < 8);
+      if (top < 8) top = r.bottom + 10;
+      tip.style.left = `${Math.round(left)}px`;
+      tip.style.top = `${Math.round(top)}px`;
+      tip.style.setProperty('--arrow-x', `${Math.round(r.left + r.width / 2 - left)}px`);
+    };
+    document.addEventListener('mouseover', (ev) => {
+      const el = ev.target.closest && ev.target.closest('[data-tip]');
+      if (el && el !== owner) show(el);
+      else if (!el && owner && ev.pointerType !== 'touch') hide();
+    });
+    document.addEventListener('focusin', (ev) => { const el = ev.target.closest && ev.target.closest('[data-tip]'); if (el) show(el); });
+    document.addEventListener('focusout', (ev) => { if (ev.target.closest && ev.target.closest('[data-tip]')) hide(); });
+    document.addEventListener('click', (ev) => {
+      const el = ev.target.closest && ev.target.closest('[data-tip]');
+      // Second tap on the same pill closes it (the first tap's focus/hover already opened it).
+      if (el) { if (owner === el && tip && !tip.hidden && Date.now() - shownAt > 400) hide(); else show(el); return; }
+      hide();
+    });
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') hide(); });
+    // Tapping a pill can nudge the scroll box; ignore that, hide on real scrolling.
+    window.addEventListener('scroll', () => { if (Date.now() - shownAt > 400) hide(); }, { passive: true, capture: true });
+    window.addEventListener('resize', hide);
+  })();
 
   /** Tight table for narrow panels: Pos, Player, MP, W, D, L, GD, Pts. */
   /** Home "Top 4": ranked player rows with medal badges, photos and key stats. */
@@ -671,7 +732,7 @@
                 <td class="num font-semibold ${gdTone(r.gd)}">${gdText(r.gd)}</td>
                 ${showAdjustment ? `<td class="num ${r.adjustment > 0 ? 'text-neon' : r.adjustment < 0 ? 'text-danger' : 'text-subtle'}">${r.adjustment ? adjText(r.adjustment) : '—'}</td>` : ''}
                 <td class="num"><span class="pts">${r.points}</span></td>
-                ${showForm && !compact ? `<td>${ui.formPills(r.form)}</td>` : ''}
+                ${showForm && !compact ? `<td>${ui.formPills(r.form, r.formMatches)}</td>` : ''}
               </tr>`).join('')}
           </tbody>
         </table>
