@@ -25,6 +25,7 @@
     INVALID_MESSAGE_TITLE: 'The title must be 2–120 characters.',
     INVALID_MESSAGE_BODY: 'The message must be 2–2000 characters.',
     INVALID_MESSAGE_CONTACT: 'Enter your name or eFootball username (2–120 characters).',
+    INVALID_MESSAGE_EMAIL: 'Enter a valid email address.',
     MESSAGE_RATE_LIMIT: 'Too many messages were sent just now. Please try again in a few minutes.',
   };
 
@@ -184,8 +185,9 @@
     },
 
     /** Footer "Message to admin". */
-    async sendAdminMessage({ title, message, contact }) {
+    async sendAdminMessage({ title, message, contact, email }) {
       return run(db().rpc('send_admin_message', {
+        p_email: String(email || '').trim().toLowerCase(),
         p_title: EF.utils.clean(title),
         p_message: String(message || '').trim(),
         p_contact: EF.utils.clean(contact) || null,

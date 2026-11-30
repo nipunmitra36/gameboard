@@ -784,14 +784,24 @@ create table if not exists public.admin_messages (
   created_at timestamptz not null default now()
 );
 
+-- Sender's email (required for new messages; older rows may be empty).
+alter table public.admin_messages add column if not exists email text;
+alter table public.admin_messages drop constraint if exists admin_messages_email_chk;
+alter table public.admin_messages add constraint admin_messages_email_chk
+  check (email is null or char_length(email) <= 254);
+
 create index if not exists admin_messages_listing_idx
   on public.admin_messages (created_at desc);
+
+-- Old 4-argument version (before email was added).
+drop function if exists public.send_admin_message(text, text, text, text);
 
 create or replace function public.send_admin_message(
   p_title   text,
   p_message text,
   p_contact text default null,
-  p_page    text default null
+  p_page    text default null,
+  p_email   text default null
 )
 returns uuid
 language plpgsql
@@ -803,8 +813,12 @@ declare
   v_message text := btrim(coalesce(p_message, ''));
   v_contact text := nullif(btrim(coalesce(p_contact, '')), '');
   v_page    text := left(nullif(btrim(coalesce(p_page, '')), ''), 200);
+  v_email   text := lower(btrim(coalesce(p_email, '')));
   v_id      uuid;
 begin
+  if char_length(v_email) > 254 or v_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]{2,}$' then
+    raise exception 'INVALID_MESSAGE_EMAIL' using errcode = '22023';
+  end if;
   if char_length(v_title) not between 2 and 120 then
     raise exception 'INVALID_MESSAGE_TITLE' using errcode = '22023';
   end if;
@@ -820,13 +834,13 @@ begin
     raise exception 'MESSAGE_RATE_LIMIT' using errcode = 'P0001';
   end if;
 
-  insert into public.admin_messages (title, message, contact, page)
-  values (v_title, v_message, v_contact, v_page)
+  insert into public.admin_messages (title, message, contact, page, email)
+  values (v_title, v_message, v_contact, v_page, v_email)
   returning id into v_id;
   return v_id;
 end;
 $$;
-revoke execute on function public.send_admin_message(text, text, text, text) from public;
+revoke execute on function public.send_admin_message(text, text, text, text, text) from public;
 
 -- Make the new tables and functions visible to the API immediately.
 notify pgrst, 'reload schema';

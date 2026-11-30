@@ -248,7 +248,7 @@ alter table public.admin_messages enable row level security;
 revoke all on public.admin_messages from anon;
 revoke insert, truncate on public.admin_messages from authenticated;
 grant select, update, delete on public.admin_messages to authenticated;
-grant execute on function public.send_admin_message(text, text, text, text) to anon, authenticated;
+grant execute on function public.send_admin_message(text, text, text, text, text) to anon, authenticated;
 
 drop policy if exists admin_messages_admin_read   on public.admin_messages;
 drop policy if exists admin_messages_admin_update on public.admin_messages;

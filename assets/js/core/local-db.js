@@ -196,7 +196,7 @@
     point_adjustments: () => ({}),
     news_posts: () => ({ post_type: 'news', is_pinned: false, expires_at: null }),
     announcements: () => ({ is_active: true }),
-    admin_messages: () => ({ is_read: false, contact: null, page: null }),
+    admin_messages: () => ({ is_read: false, contact: null, email: null, page: null }),
   };
 
   function applyInsert(data, table, values) {
@@ -330,10 +330,12 @@
         const title = String(args.p_title || '').replace(/\s+/g, ' ').trim();
         const message = String(args.p_message || '').trim();
         const contact = String(args.p_contact || '').trim() || null;
+        const email = String(args.p_email || '').trim().toLowerCase();
+        if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw dbError('INVALID_MESSAGE_EMAIL', '22023');
         if (title.length < 2 || title.length > 120) throw dbError('INVALID_MESSAGE_TITLE', '22023');
         if (message.length < 2 || message.length > 2000) throw dbError('INVALID_MESSAGE_BODY', '22023');
         if (!contact || contact.length < 2 || contact.length > 120) throw dbError('INVALID_MESSAGE_CONTACT', '22023');
-        const row = { ...DEFAULTS.admin_messages(), id: uuid(), title, message, contact, page: args.p_page || null, created_at: now() };
+        const row = { ...DEFAULTS.admin_messages(), id: uuid(), title, message, contact, email, page: args.p_page || null, created_at: now() };
         data.admin_messages.push(row);
         write(data);
         return { data: row.id, error: null };

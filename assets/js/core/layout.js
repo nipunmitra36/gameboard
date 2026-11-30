@@ -73,7 +73,6 @@
             <p class="text-sm text-muted mt-4 leading-relaxed">Register your squad and take your place on the leaderboard.</p>
             <div class="flex flex-wrap gap-2.5 mt-4">
               <button type="button" class="btn btn-secondary btn-sm" data-action="join">${ui.icon('user-plus', '')}Join Now</button>
-              <button type="button" class="btn btn-outline btn-sm" data-action="message-admin">${ui.icon('message-square-text', '')}Message to admin</button>
             </div>
           </div>
         </div>
@@ -130,6 +129,12 @@
       const footerSlot = qs('#site-footer');
       if (headerSlot) headerSlot.outerHTML = (EF.isConfigured ? '' : configNotice()) + headerHtml(page);
       if (footerSlot) footerSlot.outerHTML = footerHtml();
+      if (!qs('[data-msg-fab]')) {
+        document.body.insertAdjacentHTML('beforeend', `
+          <button type="button" class="msg-fab" data-action="message-admin" data-msg-fab aria-label="Message to admin" title="Message to admin">
+            ${ui.icon('mail', '')}<span class="msg-fab__label">Message admin</span>
+          </button>`);
+      }
       bindHeader();
     },
 
@@ -150,7 +155,7 @@
     },
   };
 
-  /** Footer "Message to admin": title + message (+ optional name/contact), saved for the admin panel. */
+  /** Floating "Message to admin" button: email, name, title + message, saved for the admin panel. */
   function openMessageAdmin() {
     const modal = ui.modal({
       title: 'Message to admin',
@@ -159,9 +164,10 @@
         <form novalidate class="grid gap-4" data-msg-form>
           <p class="text-sm text-muted -mt-1">Questions, result problems or suggestions. Only the tournament admin can read this.</p>
           <div data-form-alert hidden></div>
-          ${ui.field({ name: 'title', label: 'Title', icon: 'type', required: true, maxlength: 120, placeholder: 'e.g. Wrong score in Round 2' })}
-          ${ui.field({ name: 'message', label: 'Message', as: 'textarea', rows: 6, required: true, maxlength: 2000, placeholder: 'Write your message…' })}
+          ${ui.field({ name: 'email', label: 'Your email', type: 'email', icon: 'mail', required: true, maxlength: 254, placeholder: 'you@example.com', hint: 'The admin replies to this address.' })}
           ${ui.field({ name: 'contact', label: 'Your name / eFootball username', icon: 'user-round', required: true, maxlength: 120, placeholder: 'So the admin knows who sent it' })}
+          ${ui.field({ name: 'title', label: 'Title', icon: 'type', required: true, maxlength: 120, placeholder: 'e.g. Wrong score in Round 2' })}
+          ${ui.field({ name: 'message', label: 'Message', as: 'textarea', rows: 5, required: true, maxlength: 2000, placeholder: 'Write your message…' })}
           <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
           <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
             <button type="button" class="btn btn-ghost" data-close>Cancel</button>
@@ -176,6 +182,7 @@
       const values = ui.readForm(form);
       const r = EF.utils.rules;
       const errors = EF.utils.validate(values, {
+        email: [r.required('Email address'), r.email(), r.maxLength('Email address', 254)],
         title: [r.required('Title'), r.length('Title', 2, 120)],
         message: [r.required('Message'), r.length('Message', 2, 2000)],
         contact: [r.required('Your name / eFootball username'), r.length('Your name / eFootball username', 2, 120)],
