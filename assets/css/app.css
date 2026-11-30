@@ -1853,3 +1853,26 @@ body[data-page="admin"] .admin-topbar { background: rgba(2, 2, 60, 0.96); }
   .player-carousel__nav--prev { left: -6px; }
   .player-carousel__nav--next { right: -6px; }
 }
+
+/* ---------- Join Now / Join Tournament: animated border ---------- */
+@property --join-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.btn[data-action="join"] { isolation: isolate; }
+.btn[data-action="join"]::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  padding: 3px;
+  border-radius: calc(8px + 3px);
+  background: conic-gradient(from var(--join-angle), #ff0082, #3132fe, #ffffff, #ffff01, #ff0082);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: join-border-spin 2.6s linear infinite;
+  pointer-events: none;
+}
+.btn[data-action="join"]:hover::before { animation-duration: 1.4s; }
+@keyframes join-border-spin { to { --join-angle: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .btn[data-action="join"]::before { animation: none; }
+}
