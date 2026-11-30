@@ -1820,3 +1820,20 @@ body[data-page="admin"] .ef-modal__panel {
   backdrop-filter: none;
 }
 body[data-page="admin"] .admin-topbar { background: rgba(2, 2, 60, 0.96); }
+
+/* ---------- Home overview: 3 equal-height panels with aligned cards ---------- */
+.home-overview > .glass { display: flex; flex-direction: column; }
+.home-overview > .glass > :last-child { flex: 1; }
+/* Each list's 3 cards share the panel height equally, so rows line up across columns. */
+#home-upcoming, #home-results { grid-auto-rows: 1fr; align-content: stretch; }
+.home-overview .mcard { display: flex; flex-direction: column; }
+.home-overview .mcard__body { flex: 1; align-items: start; align-content: center; padding-top: 20px; }
+.home-overview .mcard__mid { align-self: center; }
+/* Same avatar offset whether or not the player has a crown, so names sit on one line. */
+.home-overview .mcard__dp { margin-top: 14px; }
+.home-overview .mcard__dp .win-avatar.is-win { margin-top: 0; }
+.home-overview .mcard__name { min-height: 2.4em; display: -webkit-box; align-content: center; }
+.home-overview .mcard__foot { margin-top: auto; }
+/* Point Table: the 4 rows spread over the same height as the match lists. */
+#home-table { display: flex; flex-direction: column; }
+#home-table > .top-list { flex: 1; grid-auto-rows: 1fr; }
