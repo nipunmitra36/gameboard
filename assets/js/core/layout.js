@@ -19,9 +19,9 @@
 
   function headerHtml(page) {
     const links = NAV.filter((n) => n.id !== 'profile').map((n) => `
-      <a href="${n.href}" class="nav-link ${n.id === page ? 'is-active' : ''}" ${n.id === page ? 'aria-current="page"' : ''}>${ui.icon(n.icon, '')}${e(n.label)}</a>`).join('');
+      <a href="${n.href}" class="nav-link ${n.id === page ? 'is-active' : ''}" ${n.id === page ? 'aria-current="page"' : ''}>${e(n.label)}</a>`).join('');
     const mobileLinks = NAV.map((n) => `
-      <a href="${n.href}" class="mobile-link ${n.id === page ? 'is-active' : ''}" ${n.id === page ? 'aria-current="page"' : ''}>${ui.icon(n.icon, '')}${e(n.label)}</a>`).join('');
+      <a href="${n.href}" class="mobile-link ${n.id === page ? 'is-active' : ''}" ${n.id === page ? 'aria-current="page"' : ''}>${e(n.label)}</a>`).join('');
 
     return `
       <header class="site-header" data-site-header>
