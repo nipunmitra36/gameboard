@@ -7,7 +7,7 @@
   const H = 1350;
   const C = {
     ink: '#020221', ink2: '#03033f', ink3: '#050568',
-    neon: '#ffff01', volt: '#3132fe', text: '#eeeeff', soft: '#cdcdfb', muted: '#9393d8',
+    neon: '#ffff01', volt: '#3132fe', text: '#ffffff', soft: '#f0f0ff', muted: '#dcdcff',
     warn: '#ffb547', ok: '#4ade80',
   };
   const DISPLAY = "'Barlow Condensed', 'Arial Narrow', sans-serif";

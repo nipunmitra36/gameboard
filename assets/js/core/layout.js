@@ -30,7 +30,7 @@
             ${ui.logo(40)}
             <span class="min-w-0 leading-none">
               <span class="block font-display font-black italic text-[22px] sm:text-[26px] uppercase text-neon truncate max-w-[52vw] sm:max-w-[300px]">${e(siteName())}</span>
-              <span class="block text-[10px] font-semibold uppercase tracking-[.3em] text-[#cdcdfb] mt-0.5 truncate" data-brand-season>Tournament Hub</span>
+              <span class="block text-[10px] font-semibold uppercase tracking-[.3em] text-white mt-0.5 truncate" data-brand-season>Tournament Hub</span>
             </span>
           </a>
           <nav class="hidden xl:flex items-center gap-1" aria-label="Primary">${links}</nav>
@@ -63,13 +63,13 @@
             <p class="text-sm text-muted mt-4 max-w-sm leading-relaxed" data-brand-description>Competitive eFootball tournaments with live fixtures, results and an automatic point table.</p>
           </div>
           <div>
-            <p class="font-display font-bold uppercase tracking-[.18em] text-xs text-subtle">Explore</p>
+            <p class="font-display font-bold uppercase tracking-[.18em] text-xs text-neon">Explore</p>
             <ul class="mt-4 grid gap-2.5 text-sm">
               ${NAV.map((n) => `<li><a class="text-soft hover:text-neon transition-colors" href="${n.href}">${e(n.label)}</a></li>`).join('')}
             </ul>
           </div>
           <div>
-            <p class="font-display font-bold uppercase tracking-[.18em] text-xs text-subtle">Compete</p>
+            <p class="font-display font-bold uppercase tracking-[.18em] text-xs text-neon">Compete</p>
             <p class="text-sm text-muted mt-4 leading-relaxed">Register your squad and take your place on the leaderboard.</p>
             <div class="flex flex-wrap gap-2.5 mt-4">
               <button type="button" class="btn btn-secondary btn-sm" data-action="join">${ui.icon('user-plus', '')}Join Now</button>
