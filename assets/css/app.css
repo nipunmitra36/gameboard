@@ -2017,3 +2017,5 @@ button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-
 .hero #hero-meta { margin-top: 18px; }
 .hero #hero-meta * { font-weight: 400; }
 .hero #hero-meta + div { margin-top: 20px; }
+.hero { min-height: clamp(460px, 72vh, 760px); display: flex; align-items: center; }
+.hero > .container-ef { width: 100%; padding-top: 64px; padding-bottom: 72px; }
