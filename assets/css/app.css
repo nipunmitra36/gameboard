@@ -2008,14 +2008,14 @@ button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-
 .banner:hover .banner__img { transform: scale(1.03); }
 .banner__img { transition: transform 0.4s ease; }
 
-/* Hero: smaller, standard-weight, compact text */
-.hero .hero-title { font-size: clamp(32px, 5.2vw, 64px); font-weight: 400; line-height: 1; letter-spacing: 0; }
-.hero #hero-desc { font-size: 14px; font-weight: 400; line-height: 1.5; margin-top: 10px; }
-.hero .eyebrow { font-size: 11px; font-weight: 400; }
+/* Hero: medium-size, semi-bold text */
+.hero .hero-title { font-size: clamp(40px, 6.4vw, 80px); font-weight: 700; line-height: 0.95; letter-spacing: 0; }
+.hero #hero-desc { font-size: 16px; font-weight: 500; line-height: 1.5; margin-top: 12px; }
+.hero .eyebrow { font-size: 12px; font-weight: 700; }
 .hero #hero-title { margin-top: 10px; }
 .hero #hero-countdown { margin-top: 10px; }
 .hero #hero-meta { margin-top: 18px; }
-.hero #hero-meta * { font-weight: 400; }
+.hero #hero-meta * { font-weight: 600; }
 .hero #hero-meta + div { margin-top: 20px; }
 .hero { min-height: clamp(460px, 72vh, 760px); display: flex; align-items: center; }
 .hero > .container-ef { width: 100%; padding-top: 64px; padding-bottom: 72px; }
