@@ -183,7 +183,7 @@ Players can add an optional photo when they join, and admins can set or remove i
 
 The UI follows an eFootball-style game look: electric lime (`#d4ff1a`) on deep royal blue, heavy italic *Barlow Condensed* headlines, diagonal slashes and stadium-light glows. Colours live as CSS variables at the top of `assets/css/app.css` (`--neon`, `--volt`, `--ink-*`), and the "game theme layer" at the bottom of that file holds the overrides. All artwork (trophy, logo, team crests) is original. Team crests are generated from team names, so no club or KONAMI trademarks are used.
 
-The home hero uses the background video at `assets/img/Free Update Released on September 24, 2026.mp4`, configured by `HERO_VIDEO` in `assets/js/config.js`. The key visual at `assets/img/efootball_v550_keyvisual_4k-1024x576.png` appears in the championship banner and remains as a poster and visual fallback if autoplay is unavailable.
+The home hero uses the background video at `assets/img/hero.mp4`, configured by `HERO_VIDEO` in `assets/js/config.js`. The key visual at `assets/img/efootball_v550_keyvisual_4k-1024x576.png` appears in the championship banner and remains as a poster and visual fallback if autoplay is unavailable.
 
 ## 11. Troubleshooting
 

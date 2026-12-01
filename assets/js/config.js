@@ -39,7 +39,7 @@ window.EF_CONFIG = {
   SITE_NAME: 'Game Board',
 
   // Background video for the home page hero.
-  HERO_VIDEO: 'assets/img/Free Update Released on September 24, 2026.mp4',
+  HERO_VIDEO: 'assets/img/hero.mp4',
 
   // Live updates (Supabase Realtime, or across tabs in local mode).
   REALTIME: true,
