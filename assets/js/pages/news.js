@@ -15,8 +15,7 @@ EF.boot(async function newsPage() {
     list.innerHTML = posts.map((post) => `
       <article class="glass p-5 sm:p-7">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="badge ${post.post_type === 'notice' ? 'badge--upcoming' : 'badge--neutral'}">${post.post_type === 'notice' ? 'Notice' : 'News'}</span>
-          ${post.is_pinned ? `<span class="badge badge--approved">${ui.icon('pin', '')}Pinned</span>` : ''}
+          ${ui.newsBadges(post)}
           <time class="text-xs text-muted">${e(formatDateTime(post.created_at))}</time>
         </div>
         <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-4">${e(post.title)}</h2>
@@ -28,8 +27,14 @@ EF.boot(async function newsPage() {
   async function load({ silent = false } = {}) {
     if (!silent) list.innerHTML = ui.state.skeleton(3, 'h-36');
     try {
-      const posts = await EF.api.getPublicNews();
-      render(posts);
+      // Admin posts plus stories generated from the tournament data. If the data
+      // cannot load, the admin posts still show.
+      const [posts, data] = await Promise.all([
+        EF.api.getPublicNews(),
+        EF.api.loadPublicData().catch((err) => { console.warn('Auto news skipped:', err); return null; }),
+      ]);
+      const auto = EF.autoNews && (window.EF_CONFIG || {}).AUTO_NEWS !== false ? EF.autoNews.generate(data) : [];
+      render(EF.autoNews ? EF.autoNews.merge(posts, auto) : posts);
       return true;
     } catch (err) {
       console.error(err);
@@ -41,6 +46,6 @@ EF.boot(async function newsPage() {
 
   document.addEventListener('ef:retry', () => load());
   if (await load()) {
-    EF.api.watch({ key: 'news', tables: ['news_posts'], onChange: () => load({ silent: true }) });
+    EF.api.watch({ key: 'news', tables: ['news_posts', 'matches', 'tournaments', 'players'], onChange: () => load({ silent: true }) });
   }
 });

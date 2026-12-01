@@ -151,23 +151,26 @@ EF.boot(async function homePage() {
     el.announcements.innerHTML = rowsSkeleton(3);
   }
 
-  async function loadAnnouncements() {
-    try {
-      const allPosts = await EF.api.getPublicNews();
-      const posts = allPosts.slice(0, 3);
-      el.announcements.innerHTML = posts.length ? posts.map((post) => `
+  /** Admin posts merged with auto-generated stories from the tournament data; newest 3 shown. */
+  function renderNews(adminPosts, d) {
+    const auto = EF.autoNews && (window.EF_CONFIG || {}).AUTO_NEWS !== false ? EF.autoNews.generate(d) : [];
+    const posts = (EF.autoNews ? EF.autoNews.merge(adminPosts, auto) : adminPosts).slice(0, 3);
+    el.announcements.innerHTML = posts.length ? posts.map((post) => `
         <article class="glass p-4 sm:p-5">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="badge ${post.post_type === 'notice' ? 'badge--upcoming' : 'badge--neutral'}">${post.post_type === 'notice' ? 'Notice' : 'News'}</span>
-            ${post.is_pinned ? `<span class="badge badge--approved">${ui.icon('pin', '')}Pinned</span>` : ''}
+            ${ui.newsBadges(post)}
             <time class="text-xs text-muted">${e(EF.utils.formatDateTime(post.created_at))}</time>
           </div>
           <h3 class="font-display text-xl font-bold text-white mt-3">${e(post.title)}</h3>
           <p class="text-sm text-soft leading-relaxed whitespace-pre-line mt-2">${e(String(post.content).slice(0, 220))}${post.content.length > 220 ? '…' : ''}</p>
         </article>`).join('')
-        : `<div class="col-span-full glass">${ui.state.empty({ icon: 'newspaper', title: 'No updates yet', message: 'Tournament news and notices will appear here.' })}</div>`;
-      ui.icons();
-      return allPosts;
+      : `<div class="col-span-full glass">${ui.state.empty({ icon: 'newspaper', title: 'No updates yet', message: 'Tournament news and notices will appear here.' })}</div>`;
+    ui.icons();
+  }
+
+  async function loadAnnouncements() {
+    try {
+      return await EF.api.getPublicNews();
     } catch (err) {
       console.error(err);
       el.announcements.innerHTML = `<div class="col-span-full">${ui.state.error({ message: EF.api.friendlyError(err), retry: false })}</div>`;
@@ -540,18 +543,20 @@ EF.boot(async function homePage() {
     loadBanners();
     try {
       const d = await EF.api.loadPublicData();
-      if (!d.tournament) { renderNoTournament(); renderTicker(null, await announcements); return d; }
+      const posts = await announcements;
+      if (!d.tournament) { renderNoTournament(); renderNews(posts, d); renderTicker(null, posts); return d; }
       renderHero(d);
       renderMatches(d);
       renderTable(d);
       renderPlayers(d);
       ui.icons();
-      renderTicker(d, await announcements);
+      renderNews(posts, d);
+      renderTicker(d, posts);
       return d;
     } catch (err) {
       console.error(err);
       showError(EF.api.friendlyError(err));
-      await announcements;
+      renderNews(await announcements, null);
       return null;
     }
   }

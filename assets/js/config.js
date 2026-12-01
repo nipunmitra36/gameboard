@@ -43,4 +43,7 @@ window.EF_CONFIG = {
 
   // Live updates (Supabase Realtime, or across tabs in local mode).
   REALTIME: true,
+
+  // Auto-generate News & Notices (match reports, table, streaks, fixtures) from tournament data.
+  AUTO_NEWS: true,
 };

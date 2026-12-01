@@ -789,5 +789,14 @@
       </div>`;
   };
 
+  /** Badges for a News & Notices card (admin post or auto-generated story). */
+  ui.newsBadges = (post) => {
+    const notice = post.post_type === 'notice';
+    const type = `<span class="badge ${notice ? 'badge--upcoming' : 'badge--neutral'}">${post.auto && post.icon ? ui.icon(post.icon, '') : ''}${e(post.auto && post.tag ? post.tag : notice ? 'Notice' : 'News')}</span>`;
+    const pin = post.is_pinned ? `<span class="badge badge--approved">${ui.icon('pin', '')}Pinned</span>` : '';
+    const auto = post.auto ? `<span class="badge badge--neutral" title="Generated automatically from match and table data">${ui.icon('sparkles', '')}Auto</span>` : '';
+    return type + pin + auto;
+  };
+
   EF.ui = ui;
 })();
