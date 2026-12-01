@@ -9,10 +9,11 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800;1,900&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
-  <script src="assets/js/tailwind.config.js"></script>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,400;1,700;1,800;1,900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/tailwind.css">
 </head>
 <body data-page="home" data-page-title="">
   <a href="#main" class="skip-link">Skip to content</a>
@@ -32,7 +33,7 @@
     <section class="hero relative overflow-hidden" aria-labelledby="hero-title" data-hero>
       <!-- Background video (source set in assets/js/config.js → HERO_VIDEO) -->
       <div class="hero-media" aria-hidden="true">
-        <video class="hero-video" muted playsinline loop autoplay preload="metadata" disablepictureinpicture disableremoteplayback poster="assets/img/efootball_v550_keyvisual_4k-1024x576.png" data-hero-video></video>
+        <video class="hero-video" muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback poster="assets/img/efootball_v550_keyvisual.webp" data-hero-video></video>
       </div>
       <div class="hero-scrim" aria-hidden="true"></div>
       <div class="stadium-lights"></div>
@@ -150,7 +151,7 @@
 
       <div class="champ-banner min-h-[230px] h-full flex items-center">
         <div class="champ-banner__stripes"></div>
-        <img class="champ-banner__art" src="assets/img/efootball_v550_keyvisual_4k-1024x576.png" alt="" aria-hidden="true">
+        <img class="champ-banner__art" src="assets/img/efootball_v550_keyvisual.webp" loading="lazy" decoding="async" width="1024" height="576" alt="" aria-hidden="true">
         <div class="relative z-10 px-6 sm:px-10 py-8 max-w-[62%] sm:max-w-[60%]">
           <p class="champ-title" id="champ-name">Championship</p>
           <p class="font-display text-xl sm:text-2xl font-extrabold text-white mt-2 leading-tight">Be the champion of this tournament!</p>
@@ -176,18 +177,18 @@
 
   <div id="site-footer"></div>
 
-  <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-  <script src="assets/js/config.js"></script>
-  <script src="assets/js/core/utils.js"></script>
-  <script src="assets/js/core/local-db.js"></script>
-  <script src="assets/js/core/google-script.js"></script>
-  <script src="assets/js/core/supabase.js"></script>
-  <script src="assets/js/core/ui.js"></script>
-  <script src="assets/js/core/standings.js"></script>
-  <script src="assets/js/core/api.js"></script>
-  <script src="assets/js/core/layout.js"></script>
-  <script src="assets/js/components/registration.js"></script>
-  <script src="assets/js/pages/home.js"></script>
+  <script defer src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script defer src="assets/js/config.js"></script>
+  <script defer src="assets/js/core/utils.js"></script>
+  <script defer src="assets/js/core/local-db.js"></script>
+  <script defer src="assets/js/core/google-script.js"></script>
+  <script defer src="assets/js/core/supabase.js"></script>
+  <script defer src="assets/js/core/ui.js"></script>
+  <script defer src="assets/js/core/standings.js"></script>
+  <script defer src="assets/js/core/api.js"></script>
+  <script defer src="assets/js/core/layout.js"></script>
+  <script defer src="assets/js/components/registration.js"></script>
+  <script defer src="assets/js/pages/home.js"></script>
 </body>
 </html>

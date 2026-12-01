@@ -1,16 +1,10 @@
-/* Shared Tailwind (Play CDN) theme. Loaded right after the Tailwind CDN script. */
-tailwind.config = {
+/* Build-time Tailwind config. Rebuild CSS with: npm run build:css */
+module.exports = {
+  content: ['./*.html', './controlleradmin/**/*.html', './assets/js/**/*.js'],
   theme: {
     extend: {
       colors: {
-        ink: {
-          950: '#00004a',
-          900: '#00005e',
-          800: '#000082',
-          700: '#000096',
-          600: '#07078b',
-          500: '#0909b4',
-        },
+        ink: { 950: '#00004a', 900: '#00005e', 800: '#000082', 700: '#000096', 600: '#07078b', 500: '#0909b4' },
         neon: { DEFAULT: '#ffff01', 400: '#ffff5c', 500: '#ffff01', 600: '#e0e000' },
         volt: { DEFAULT: '#3132fe', 400: '#7373ff', 500: '#3132fe', 600: '#2424e6' },
         pink: '#ff0082',

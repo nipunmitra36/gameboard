@@ -90,6 +90,24 @@ EF.boot(async function homePage() {
     const source = window.EF_CONFIG && window.EF_CONFIG.HERO_VIDEO;
     if (!hero || !video || !toggle || !source) return;
 
+    // Skip the heavy video for data-saver / slow connections and reduced motion: the poster stays.
+    const conn = navigator.connection;
+    if ((conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')))
+        || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Start downloading only after the page has finished loading, so the video never
+    // competes with the CSS, scripts and data the page needs first.
+    const start = () => {
+      const run = () => startVideo(hero, video, toggle, source);
+      if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 2000 });
+      else window.setTimeout(run, 200);
+    };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+  }
+
+  function startVideo(hero, video, toggle, source) {
+    video.preload = 'auto';
     video.src = source;
 
     const updateToggle = () => {
