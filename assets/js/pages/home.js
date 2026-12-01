@@ -90,20 +90,23 @@ EF.boot(async function homePage() {
     const source = window.EF_CONFIG && window.EF_CONFIG.HERO_VIDEO;
     if (!hero || !video || !toggle || !source) return;
 
-    // Skip the heavy video for data-saver / slow connections and reduced motion: the poster stays.
+    // Only Data Saver skips the video (the poster stays). Everyone else gets the background video.
     const conn = navigator.connection;
-    if ((conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')))
-        || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (conn && conn.saveData) return;
 
-    // Start downloading only after the page has finished loading, so the video never
-    // competes with the CSS, scripts and data the page needs first.
+    // Start once the page has loaded (or after 1s at most), so the video does not
+    // compete with the CSS and scripts the page needs first.
+    let started = false;
     const start = () => {
-      const run = () => startVideo(hero, video, toggle, source);
-      if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 2000 });
-      else window.setTimeout(run, 200);
+      if (started) return;
+      started = true;
+      startVideo(hero, video, toggle, source);
     };
     if (document.readyState === 'complete') start();
-    else window.addEventListener('load', start, { once: true });
+    else {
+      window.addEventListener('load', start, { once: true });
+      window.setTimeout(start, 1000);
+    }
   }
 
   function startVideo(hero, video, toggle, source) {
