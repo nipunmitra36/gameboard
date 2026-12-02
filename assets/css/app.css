@@ -2060,3 +2060,34 @@ button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-
   .site-nav .nav-link { padding: 6px 9px; font-size: 14.5px; }
   .site-actions .btn-sm { padding: 0 10px; }
 }
+
+/* ---------- Player Card Maker (My Profile) ---------- */
+.cm { display: grid; gap: 24px; }
+@media (min-width: 900px) { .cm { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: start; } .cm__preview { position: sticky; top: 84px; } }
+.cm__preview { display: flex; justify-content: center; }
+.cm__canvas { width: 100%; max-width: 400px; height: auto; aspect-ratio: 1000 / 1400; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.55)); }
+.cm__form { display: grid; gap: 18px; min-width: 0; }
+.cm__group { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.cm__group legend, .cm__field > span { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-soft); margin-bottom: 6px; }
+.cm__group legend small { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.cm__grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) { .cm__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.cm__field { display: grid; min-width: 0; }
+.cm__field--wide { grid-column: 1 / -1; }
+.cm__upload { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 18px; border-radius: 12px; border: 1.5px dashed rgba(var(--neon-rgb), 0.55); background: rgba(var(--neon-rgb), 0.05); color: #fff; font-weight: 700; cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+.cm__upload:hover, .cm__upload:focus-within { background: rgba(var(--neon-rgb), 0.1); border-color: var(--neon); }
+.cm__upload svg { width: 20px; height: 20px; color: var(--neon); }
+.cm__hint { font-size: 12px; color: var(--text-soft); margin: 0; }
+.cm__sliders { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.cm__sliders label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text-soft); }
+.cm__sliders input { accent-color: var(--neon); width: 100%; }
+.cm__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cm__chip input, .cm__seg input { position: absolute; opacity: 0; pointer-events: none; }
+.cm__chip span, .cm__seg span { display: inline-flex; align-items: center; justify-content: center; min-width: 52px; height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.04); font-family: var(--font-display); font-weight: 700; font-size: 15px; color: #e6e6ff; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+.cm__chip input:checked + span, .cm__seg input:checked + span { background: var(--neon); border-color: var(--neon); color: var(--on-neon, #05051a); }
+.cm__chip input:focus-visible + span, .cm__seg input:focus-visible + span { outline: 2px solid var(--volt); outline-offset: 2px; }
+.cm__seg { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.cm__seg span { min-width: 84px; }
+.cm__boosters { display: grid; gap: 8px; }
+.cm__brow { display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: 8px; }
+.cm__actions { display: flex; flex-wrap: wrap; gap: 10px; }

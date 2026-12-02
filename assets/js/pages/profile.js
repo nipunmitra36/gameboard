@@ -6,6 +6,9 @@ EF.boot(async function profilePage() {
   const root = qs('#profile-content');
   const state = { email: '', session: null };
 
+  // Player Card Maker works without signing in.
+  if (EF.cardMaker) EF.cardMaker.mount(qs('#card-maker'));
+
   function renderEmailForm(email = '', message = '') {
     root.innerHTML = `
       <div class="max-w-xl">
