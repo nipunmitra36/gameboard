@@ -2168,3 +2168,14 @@ button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-
 .squad-head__meta > span:first-child { display: inline-flex; align-items: center; gap: 5px; }
 .squad-head__meta svg { width: 14px; height: 14px; }
 .squad-head__meta .match-user { margin-top: 0; }
+
+/* ---------- Fixtures: "Home" icon next to the home player, with a tooltip ---------- */
+.home-tag { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; vertical-align: 2px; border-radius: 6px; color: var(--neon); background: rgba(var(--neon-rgb), 0.1); border: 1px solid rgba(var(--neon-rgb), 0.4); cursor: help; }
+.home-tag svg { width: 12px; height: 12px; }
+.home-tag::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translate(-50%, 4px); padding: 4px 9px; border-radius: 7px; font-family: var(--font-body, Inter, sans-serif); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; color: #05051a; background: var(--neon); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.6); opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.15s; z-index: 5; }
+.home-tag::before { content: ''; position: absolute; left: 50%; bottom: calc(100% + 3px); width: 8px; height: 8px; background: var(--neon); transform: translateX(-50%) rotate(45deg); opacity: 0; transition: opacity 0.15s; z-index: 5; }
+.home-tag:hover::after, .home-tag:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+.home-tag:hover::before, .home-tag:focus-visible::before { opacity: 1; }
+.match-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.match-name-row .home-tag { flex-shrink: 0; margin-right: 0; vertical-align: 0; }
+.match-name-row .match-name { min-width: 0; }

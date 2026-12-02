@@ -607,7 +607,10 @@
       <div class="match-side flex items-center gap-3 min-w-0 ${alignRight ? 'flex-row-reverse text-right' : ''}${winner ? ' is-win' : ''}${loser ? ' is-lose' : ''}">
         <span class="hidden min-[400px]:inline-flex">${ui.winnerAvatar(player || 'TBD', 'md', { win: winner, lose: loser })}</span>
         <div class="min-w-0">
-          <p class="font-display text-[17px] sm:text-lg font-bold leading-tight match-name ${winner ? 'text-gold' : 'text-white'}">${winner ? `<span class="min-[400px]:hidden">👑 </span>` : ''}${ui.playerLink(player)}</p>
+          <div class="match-name-row">
+            ${!alignRight ? '<span class="home-tag" tabindex="0" role="img" aria-label="Home" data-tip="Home"><i data-lucide="house" aria-hidden="true"></i></span>' : ''}
+            <p class="font-display text-[17px] sm:text-lg font-bold leading-tight match-name ${winner ? 'text-gold' : 'text-white'}">${winner ? `<span class="min-[400px]:hidden">👑 </span>` : ''}${ui.playerLink(player)}</p>
+          </div>
           <p class="text-xs text-muted truncate">${e(player ? player.team_name : '—')}</p>
           ${player && player.efootball_username ? `<p class="match-user" title="eFootball username">${ui.icon('gamepad-2', '')}<span>${e(player.efootball_username)}</span></p>` : ''}
           ${player && player.id ? `<button type="button" class="squad-mini${player.has_squad === false ? ' is-empty' : ''}" data-view-squad="${e(player.id)}" aria-label="View squad of ${e(player.player_name)}" title="${player.has_squad === false ? 'No squad uploaded yet' : 'View squad'}">${ui.icon('users', '')}See Squad</button>` : ''}
