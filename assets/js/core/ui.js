@@ -609,7 +609,7 @@
         <div class="min-w-0">
           <div class="match-name-row">
             ${!alignRight ? '<span class="home-tag" tabindex="0" role="img" aria-label="Home" data-tip="Home"><i data-lucide="house" aria-hidden="true"></i></span>' : ''}
-            <p class="font-display text-[17px] sm:text-lg font-bold leading-tight match-name ${winner ? 'text-gold' : 'text-white'}">${winner ? `<span class="min-[400px]:hidden">👑 </span>` : ''}${ui.playerLink(player)}</p>
+            <p class="font-display text-[17px] sm:text-lg font-bold leading-tight match-name ${winner ? 'text-gold' : 'text-white'}">${winner ? `<span class="min-[400px]:hidden">👑 </span>` : ''}${ui.playerLink(player, '', { words: 3 })}</p>
           </div>
           <p class="text-xs text-muted truncate">${e(player ? player.team_name : '—')}</p>
           ${player && player.efootball_username ? `<p class="match-user" title="eFootball username">${ui.icon('gamepad-2', '')}<span>${e(player.efootball_username)}</span></p>` : ''}
@@ -840,9 +840,16 @@
   /** Link to a player's public profile page. */
   ui.playerHref = (id) => `player.html?id=${encodeURIComponent(id || '')}`;
   /** Player name as a link to their profile (plain text for TBD / unknown players). */
-  ui.playerLink = (p, cls = '') => (p && p.id && p.player_name
-    ? `<a href="${ui.playerHref(p.id)}" class="player-link ${cls}">${e(p.player_name)}</a>`
-    : e((p && p.player_name) || 'TBD'));
+  /** First `max` words of a name ("Md Arafat Bin M. Rahman" -> "Md Arafat Bin"). */
+  ui.shortName = (name, max = 3) => String(name || '').trim().split(/\s+/).slice(0, max).join(' ');
+  ui.playerLink = (p, cls = '', { words = 0 } = {}) => {
+    const full = (p && p.player_name) || '';
+    const label = words ? ui.shortName(full, words) : full;
+    const tip = label !== full ? ` title="${e(full)}"` : '';
+    return p && p.id && full
+      ? `<a href="${ui.playerHref(p.id)}" class="player-link ${cls}"${tip}>${e(label)}</a>`
+      : e(full || 'TBD');
+  };
 
   /** Badges for a News & Notices card (admin post or auto-generated story). */
   ui.newsBadges = (post) => {
