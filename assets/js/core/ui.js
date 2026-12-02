@@ -372,7 +372,10 @@
           </p>
         </div>
       </div>`;
-    const modal = ui.modal({ title: `${name} · Squad`, size: 'lg', body: head + ui.state.loading('Loading squad') });
+    // Dialog title: the tournament name (the player's name is already in the header below).
+    const t = EF.state && EF.state.tournament;
+    const title = (t && (!player.tournament_id || t.id === player.tournament_id) && t.name) || 'Squad';
+    const modal = ui.modal({ title, size: 'lg', body: head + ui.state.loading('Loading squad') });
     try {
       const src = await EF.api.getPlayerSquad(player.id);
       if (!EF.utils.isProofData(src)) {
