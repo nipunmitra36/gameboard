@@ -357,6 +357,35 @@
     }
   };
 
+  /** Open a player's squad screenshot in a dialog (fetched on demand). */
+  ui.openSquad = async function (player) {
+    const name = (player && player.player_name) || 'Player';
+    const modal = ui.modal({ title: `${name} · Squad`, size: 'lg', body: ui.state.loading('Loading squad') });
+    try {
+      const src = await EF.api.getPlayerSquad(player.id);
+      if (!EF.utils.isProofData(src)) {
+        modal.setBody(ui.state.empty({ icon: 'image-off', title: 'No squad uploaded', message: `${name} has not uploaded a squad screenshot yet.` }));
+        ui.icons();
+        return;
+      }
+      modal.setBody(`
+        <figure class="proof-view">
+          <button type="button" class="proof-view__img" title="Click to zoom" data-proof-zoom><img src="${src}" alt="Squad of ${e(name)}"></button>
+          <figcaption class="proof-view__cap">
+            <span>${ui.icon('users', '')}<b>${e(name)}</b>${player.team_name ? ` · ${e(player.team_name)}` : ''}</span>
+            <a href="${src}" download="squad-${e(String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30))}.jpg" class="btn btn-ghost btn-xs">${ui.icon('download', '')}Download</a>
+          </figcaption>
+        </figure>`);
+      const zoom = modal.body.querySelector('[data-proof-zoom]');
+      zoom.addEventListener('click', () => zoom.classList.toggle('is-zoomed'));
+      ui.icons();
+    } catch (err) {
+      console.error(err);
+      modal.setBody(ui.state.error({ message: EF.api.friendlyError(err), retry: false }));
+      ui.icons();
+    }
+  };
+
   /** "Winner" ribbon shown under the winning player's name. */
   ui.winChip = (label = 'Winner') => `<span class="win-chip">${ui.icon('trophy', '')}${e(label)}</span>`;
 

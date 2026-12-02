@@ -157,6 +157,15 @@ alter table public.players add constraint players_avatar_url_chk check (
   or (char_length(avatar_url) <= 300000 and avatar_url ~ '^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$')
 );
 
+-- Squad screenshot (uploaded from My Profile, viewed from the Player List).
+alter table public.players add column if not exists squad_url text;
+alter table public.players add column if not exists squad_updated_at timestamptz;
+alter table public.players drop constraint if exists players_squad_url_chk;
+alter table public.players add constraint players_squad_url_chk check (
+  squad_url is null
+  or (char_length(squad_url) <= 1500000 and squad_url ~ '^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$')
+);
+
 create index if not exists players_tournament_status_idx
   on public.players (tournament_id, status, created_at);
 
@@ -354,7 +363,8 @@ select p.id,
        p.efootball_username,
        p.status,
        p.created_at,
-       p.avatar_url
+       p.avatar_url,
+       (p.squad_url is not null) as has_squad
   from public.players p
   join public.tournaments t on t.id = p.tournament_id
  where p.status <> 'rejected'
@@ -712,14 +722,14 @@ begin
 
   insert into public.players (
     id, tournament_id, player_name, team_name, efootball_username, email, status, notes,
-    approved_at, created_at, updated_at, avatar_url
+    approved_at, created_at, updated_at, avatar_url, squad_url
   )
   select id, tournament_id, player_name, team_name, efootball_username, email, status, notes,
-         approved_at, created_at, updated_at, avatar_url
+         approved_at, created_at, updated_at, avatar_url, squad_url
     from jsonb_to_recordset(p_backup -> 'players') as p(
       id uuid, tournament_id uuid, player_name text, team_name text, efootball_username text,
       email text, status text, notes text, approved_at timestamptz, created_at timestamptz,
-      updated_at timestamptz, avatar_url text
+      updated_at timestamptz, avatar_url text, squad_url text
     );
 
   insert into public.matches (
@@ -1135,7 +1145,113 @@ notify pgrst, 'reload schema';
 
 
 -- ---------------------------------------------------------------------
---  Confirmation: you should see 8 tables, 2 views and 8 functions below.
+--  Squad screenshots (same as 04_squad.sql)
+-- ---------------------------------------------------------------------
+-- Read one player's squad screenshot (published tournaments only).
+create or replace function public.get_player_squad(p_player_id uuid)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p.squad_url
+    from public.players as p
+    join public.tournaments as t on t.id = p.tournament_id
+   where p.id = p_player_id
+     and p.status <> 'rejected'
+     and (t.is_published or public.is_admin());
+$$;
+
+-- Upload / replace / remove (null) the squad using the registration email,
+-- the same way name, username and DP are edited without signing in.
+create or replace function public.update_player_squad_by_email(p_email text, p_squad_url text)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_email text := lower(btrim(coalesce(p_email, '')));
+  v_squad text := nullif(p_squad_url, '');
+  v_updated integer;
+begin
+  if char_length(v_email) > 254 or v_email !~* '^[^@\s]+@[^@\s]+\.[^@\s]{2,}$' then
+    raise exception 'INVALID_EMAIL' using errcode = '22023';
+  end if;
+  if v_squad is not null and (
+       char_length(v_squad) > 1500000
+       or v_squad !~ '^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$'
+     ) then
+    raise exception 'INVALID_SQUAD' using errcode = '22023';
+  end if;
+
+  update public.players
+     set squad_url = v_squad,
+         squad_updated_at = case when v_squad is null then null else now() end
+   where lower(email) = v_email
+     and status <> 'rejected';
+
+  get diagnostics v_updated = row_count;
+  if v_updated = 0 then
+    raise exception 'PLAYER_PROFILE_NOT_FOUND' using errcode = 'P0002';
+  end if;
+  return v_updated;
+end;
+$$;
+
+-- Same, for a player signed in with a verified email.
+create or replace function public.update_my_player_squad(p_squad_url text)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_email text;
+  v_squad text := nullif(p_squad_url, '');
+  v_updated integer;
+begin
+  select lower(u.email) into v_email
+    from auth.users as u
+   where u.id = auth.uid()
+     and u.email_confirmed_at is not null;
+  if v_email is null then
+    raise exception 'PLAYER_EMAIL_NOT_VERIFIED' using errcode = '42501';
+  end if;
+  if v_squad is not null and (
+       char_length(v_squad) > 1500000
+       or v_squad !~ '^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$'
+     ) then
+    raise exception 'INVALID_SQUAD' using errcode = '22023';
+  end if;
+
+  update public.players
+     set squad_url = v_squad,
+         squad_updated_at = case when v_squad is null then null else now() end
+   where lower(email) = v_email
+     and status <> 'rejected';
+
+  get diagnostics v_updated = row_count;
+  if v_updated = 0 then
+    raise exception 'PLAYER_PROFILE_NOT_FOUND' using errcode = 'P0002';
+  end if;
+  return v_updated;
+end;
+$$;
+
+revoke execute on function public.get_player_squad(uuid) from public;
+revoke execute on function public.update_player_squad_by_email(text, text) from public;
+revoke execute on function public.update_my_player_squad(text) from public, anon;
+grant  execute on function public.get_player_squad(uuid) to anon, authenticated;
+grant  execute on function public.update_player_squad_by_email(text, text) to anon, authenticated;
+grant  execute on function public.update_my_player_squad(text) to authenticated;
+
+notify pgrst, 'reload schema';
+
+
+-- ---------------------------------------------------------------------
+--  Confirmation: you should see 8 tables, 2 views and 11 functions below.
 -- ---------------------------------------------------------------------
 select 'table' as kind, table_name as name
   from information_schema.tables
@@ -1151,6 +1267,7 @@ select 'function', routine_name
  where routine_schema = 'public' and routine_name in (
    'register_player', 'is_admin', 'import_backup',
    'get_my_player_profile', 'update_my_player_profile', 'lookup_player_profile',
-   'update_player_profile_by_email', 'send_admin_message'
+   'update_player_profile_by_email', 'send_admin_message',
+   'get_player_squad', 'update_player_squad_by_email', 'update_my_player_squad'
  )
 order by 1, 2;

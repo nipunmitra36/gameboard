@@ -188,6 +188,26 @@ EF.boot(async function profilePage() {
             <button type="submit" class="btn btn-primary">${ui.icon('save')}Save profile</button>
           </form>
 
+          <section class="border-t border-white/10 pt-6" data-squad-section>
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p class="eyebrow">Show your team</p>
+                <h3 class="font-display text-2xl font-bold uppercase text-white mt-1">Your squad</h3>
+                <p class="text-xs text-muted mt-1">Upload a screenshot of your eFootball squad. Everyone can view it from the Player List.</p>
+              </div>
+            </div>
+            <div class="squad-box mt-5">
+              <div class="squad-box__view" data-squad-view>${ui.state.loading('Loading squad')}</div>
+              <div class="squad-box__actions">
+                <label class="btn btn-primary">
+                  <input type="file" accept="image/png,image/jpeg,image/webp" data-squad-file hidden>
+                  ${ui.icon('upload')}<span data-squad-file-label>Upload squad</span>
+                </label>
+                <button type="button" class="btn btn-ghost" data-squad-remove hidden>${ui.icon('trash-2')}Remove</button>
+              </div>
+            </div>
+          </section>
+
           <section class="border-t border-white/10 pt-6">
             <div class="flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -207,6 +227,7 @@ EF.boot(async function profilePage() {
         const all = data.players.some((p) => p.id === record.id) ? data.players : data.players.concat(record);
         EF.gamerCard.open(record, { tournament: tournamentById.get(record.tournament_id) || {}, number: EF.gamerCard.idNo(record, all) });
       }));
+      bindSquad(activeRecord, signedIn);
       const form = root.querySelector('[data-profile-update-form]');
       ui.liveClear(form);
       ui.bindPhotoFields(form);
@@ -246,6 +267,62 @@ EF.boot(async function profilePage() {
       root.innerHTML = ui.state.error({ message: EF.api.friendlyError(err) });
       ui.icons();
     }
+  }
+
+  /** Squad screenshot: show the current one, upload / replace / remove. */
+  function bindSquad(record, signedIn) {
+    const box = root.querySelector('[data-squad-section]');
+    if (!box) return;
+    const view = box.querySelector('[data-squad-view]');
+    const fileInput = box.querySelector('[data-squad-file]');
+    const fileLabel = box.querySelector('[data-squad-file-label]');
+    const removeBtn = box.querySelector('[data-squad-remove]');
+    const who = { email: state.email, signedIn };
+
+    const show = (src) => {
+      const has = EF.utils.isProofData(src);
+      view.innerHTML = has
+        ? `<img src="${src}" alt="Your squad screenshot" class="squad-box__img">`
+        : `<div class="squad-box__empty">${ui.icon('users')}<p>No squad uploaded yet.</p></div>`;
+      fileLabel.textContent = has ? 'Replace squad' : 'Upload squad';
+      removeBtn.hidden = !has;
+      ui.icons();
+    };
+
+    EF.api.getPlayerSquad(record.id).then(show).catch((err) => {
+      console.error(err);
+      view.innerHTML = ui.state.error({ message: EF.api.friendlyError(err), retry: false });
+      ui.icons();
+    });
+
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files && fileInput.files[0];
+      fileInput.value = '';
+      if (!file) return;
+      view.innerHTML = ui.state.loading('Uploading squad');
+      try {
+        const data = await EF.utils.imageToProof(file);
+        const n = await EF.api.updatePlayerSquad(who, data);
+        show(data);
+        ui.toast(`Squad saved${Number(n) > 1 ? ` for ${plural(Number(n), 'registration')}` : ''}.`, 'success');
+      } catch (err) {
+        console.error(err);
+        ui.toast(err && err.code ? EF.api.friendlyError(err) : (err.message || EF.api.friendlyError(err)), 'error');
+        EF.api.getPlayerSquad(record.id).then(show).catch(() => show(null));
+      }
+    });
+
+    removeBtn.addEventListener('click', async () => {
+      const ok = await ui.confirm({ title: 'Remove squad?', message: 'Your squad screenshot will be removed from your profile and the Player List.', confirmText: 'Remove' });
+      if (!ok) return;
+      try {
+        await EF.api.updatePlayerSquad(who, null);
+        show(null);
+        ui.toast('Squad removed.', 'success');
+      } catch (err) {
+        ui.toast(EF.api.friendlyError(err), 'error');
+      }
+    });
   }
 
   async function signOut() {

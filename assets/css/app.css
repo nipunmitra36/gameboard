@@ -2094,3 +2094,12 @@ button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-
 .cm__uploads { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 .cm__upload--sm { min-height: 46px; font-size: 14px; border-style: dashed; border-color: rgba(140, 140, 255, 0.45); background: rgba(255, 255, 255, 0.03); }
 .cm__upload--sm svg { color: #c9c9ff; width: 18px; height: 18px; }
+
+/* ---------- My Profile: squad screenshot ---------- */
+.squad-box { display: grid; gap: 14px; }
+.squad-box__view { border-radius: 14px; border: 1px solid var(--line-strong); background: rgba(2, 2, 42, 0.45); overflow: hidden; min-height: 140px; display: grid; place-items: center; }
+.squad-box__img { display: block; width: 100%; max-height: 560px; object-fit: contain; background: #02021f; }
+.squad-box__empty { display: grid; justify-items: center; gap: 8px; padding: 28px 16px; color: var(--text-soft); font-size: 14px; }
+.squad-box__empty svg { width: 28px; height: 28px; color: #9a9aff; }
+.squad-box__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.squad-box__actions label.btn { cursor: pointer; }

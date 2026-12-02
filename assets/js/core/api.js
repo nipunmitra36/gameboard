@@ -15,6 +15,8 @@
     INVALID_USERNAME: 'eFootball username must be between 3 and 40 characters.',
     INVALID_EMAIL: 'Enter a valid email address.',
     INVALID_AVATAR: 'That profile photo could not be used. Upload a JPG, PNG or WebP image.',
+    INVALID_SQUAD: 'That squad screenshot could not be used. Upload a JPG, PNG or WebP image.',
+    SQUAD_NOT_SET_UP: 'Squad upload is not set up yet. The site admin needs to run supabase/04_squad.sql in the Supabase SQL Editor.',
     PLAYER_PROFILE_NOT_FOUND: 'No player registration was found for this verified email address.',
     PLAYER_EMAIL_NOT_VERIFIED: 'Verify your email address before opening a player profile.',
     EMAIL_SIGNUP_DISABLED: 'Player email sign-in is disabled in Supabase. Enable new user sign-ups and email confirmation.',
@@ -91,7 +93,24 @@
   }
 
   const MATCH_COLUMNS = 'id,tournament_id,round,scheduled_at,status,home_player_id,away_player_id,home_score,away_score,venue,notes,created_at,updated_at,has_proof';
-  const PUBLIC_PLAYER_COLUMNS = 'id,tournament_id,player_name,team_name,efootball_username,status,avatar_url,created_at';
+  const BASE_PLAYER_COLUMNS = 'id,tournament_id,player_name,team_name,efootball_username,status,avatar_url,created_at';
+  // has_squad exists only after supabase/04_squad.sql has been run. Until then,
+  // fall back to the base columns so the rest of the site keeps working.
+  const NO_SQUAD_KEY = 'ef-no-squad-column';
+  let squadColumn = (() => { try { return sessionStorage.getItem(NO_SQUAD_KEY) !== '1'; } catch (_) { return true; } })();
+  async function selectPublicPlayers(build) {
+    if (squadColumn) {
+      try {
+        return await run(build(`${BASE_PLAYER_COLUMNS},has_squad`));
+      } catch (err) {
+        if (!/has_squad/i.test(String(err && (err.message || err.details || '')))) throw err;
+        squadColumn = false;
+        try { sessionStorage.setItem(NO_SQUAD_KEY, '1'); } catch (_) { /* private mode */ }
+      }
+    }
+    return run(build(BASE_PLAYER_COLUMNS));
+  }
+  const squadMissing = (err) => err && (err.code === 'PGRST202' || /get_player_squad|player_squad/i.test(String(err.message || '')));
 
   const api = {
     AppError,
@@ -106,7 +125,7 @@
     },
 
     async getPublicPlayers(tournamentId) {
-      return (await run(db().from('players_public').select(PUBLIC_PLAYER_COLUMNS)
+      return (await selectPublicPlayers((cols) => db().from('players_public').select(cols)
         .eq('tournament_id', tournamentId)
         .order('created_at', { ascending: true }))) || [];
     },
@@ -115,6 +134,32 @@
     async getMatchProof(matchId) {
       const row = await run(db().from('matches').select('id,proof_url').eq('id', matchId).maybeSingle());
       return (row && row.proof_url) || null;
+    },
+
+    /** A player's squad screenshot, loaded on demand (can be ~1 MB). */
+    async getPlayerSquad(playerId) {
+      try {
+        return (await run(db().rpc('get_player_squad', { p_player_id: playerId }))) || null;
+      } catch (err) {
+        if (squadMissing(err)) throw new AppError('SQUAD_NOT_SET_UP');
+        throw err;
+      }
+    },
+
+    /** Upload, replace or remove (null) the squad screenshot for every registration of this player. */
+    async updatePlayerSquad({ email, signedIn }, squadUrl) {
+      if (squadUrl && !EF.utils.isProofData(squadUrl)) throw new AppError('INVALID_SQUAD');
+      try {
+        return await run(signedIn
+          ? db().rpc('update_my_player_squad', { p_squad_url: squadUrl || null })
+          : db().rpc('update_player_squad_by_email', {
+            p_email: String(email || '').trim().toLowerCase(),
+            p_squad_url: squadUrl || null,
+          }));
+      } catch (err) {
+        if (squadMissing(err)) throw new AppError('SQUAD_NOT_SET_UP');
+        throw err;
+      }
     },
 
     async getMatches(tournamentId) {
@@ -170,7 +215,7 @@
       const ids = [...new Set(tournamentIds)];
       if (!ids.length) return { players: [], matches: [], adjustments: [] };
       const [players, matches, adjustments] = await Promise.all([
-        run(db().from('players_public').select(PUBLIC_PLAYER_COLUMNS).in('tournament_id', ids)),
+        selectPublicPlayers((cols) => db().from('players_public').select(cols).in('tournament_id', ids)),
         run(db().from('matches').select(MATCH_COLUMNS).in('tournament_id', ids)),
         run(db().from('player_adjustment_totals').select('tournament_id,player_id,points').in('tournament_id', ids)),
       ]);

@@ -612,7 +612,6 @@
     const d = defaults();
     if (player && player.player_name) d.name = player.player_name;
     const imgs = { main: null, badge: null, action: null };
-    const urls = {};
 
     const opt = (list, val) => list.map((p) => `<option value="${e(p)}" ${p === val ? 'selected' : ''}>${e(p)}</option>`).join('');
     const skills = `<datalist id="cm-skills">${BOOSTER_SKILLS.map((k) => `<option value="${e(k)}">`).join('')}</datalist>`;
@@ -745,18 +744,28 @@
       const key = input.dataset.cmFile;
       const file = input.files && input.files[0];
       if (!file) return;
-      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { ui.toast('Please choose a PNG, JPG or WebP image.', 'error'); return; }
-      if (urls[key]) URL.revokeObjectURL(urls[key]);
-      urls[key] = URL.createObjectURL(file);
-      const im = new Image();
-      im.onload = () => {
-        imgs[key] = im;
-        if (key === 'main') sliders.hidden = false;
-        root.querySelector(`[data-cm-file-label="${key}"]`).textContent = fileText[key];
-        render();
+      if (file.type && !/^image\/(png|jpeg|jpg|webp)$/.test(file.type)) {
+        ui.toast(/heic|heif/i.test(file.type) ? 'iPhone HEIC photos are not supported. Please use a JPG or PNG (or take a screenshot of the photo).' : 'Please choose a PNG, JPG or WebP image.', 'error');
+        input.value = '';
+        return;
+      }
+      // Read as a data: URL. The site's Content-Security-Policy allows data: images
+      // but not blob: URLs, so URL.createObjectURL() would fail on the live site.
+      const reader = new FileReader();
+      reader.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          imgs[key] = im;
+          if (key === 'main') sliders.hidden = false;
+          root.querySelector(`[data-cm-file-label="${key}"]`).textContent = fileText[key];
+          render();
+        };
+        im.onerror = () => ui.toast('That image could not be opened. Please try a different JPG or PNG.', 'error');
+        im.src = String(reader.result);
       };
-      im.onerror = () => ui.toast('That image could not be opened.', 'error');
-      im.src = urls[key];
+      reader.onerror = () => ui.toast('That file could not be read. Please try again.', 'error');
+      reader.readAsDataURL(file);
+      input.value = '';
     }));
 
     const slug = () => (d.name || 'player').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'player';
