@@ -2159,3 +2159,12 @@ button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-
 .squad-mini:hover, .squad-mini:focus-visible { background: rgba(var(--neon-rgb), 0.18); border-color: var(--neon); }
 .squad-mini.is-empty { color: var(--text-soft); background: rgba(255, 255, 255, 0.04); border-color: var(--line-strong); }
 .match-side.flex-row-reverse .squad-mini { margin-left: auto; }
+
+/* ---------- See Squad modal: player header ---------- */
+.squad-head { display: flex; align-items: center; gap: 14px; padding: 4px 2px 16px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.squad-head .avatar { width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(var(--neon-rgb), 0.6); box-shadow: 0 0 20px -6px rgba(var(--neon-rgb), 0.6); flex-shrink: 0; }
+.squad-head__name { font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 1.1; color: #fff; overflow-wrap: anywhere; }
+.squad-head__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 4px; font-size: 13px; color: var(--text-soft); }
+.squad-head__meta > span:first-child { display: inline-flex; align-items: center; gap: 5px; }
+.squad-head__meta svg { width: 14px; height: 14px; }
+.squad-head__meta .match-user { margin-top: 0; }

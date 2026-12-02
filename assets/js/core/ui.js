@@ -360,19 +360,31 @@
   /** Open a player's squad screenshot in a dialog (fetched on demand). */
   ui.openSquad = async function (player) {
     const name = (player && player.player_name) || 'Player';
-    const modal = ui.modal({ title: `${name} · Squad`, size: 'lg', body: ui.state.loading('Loading squad') });
+    // Player header: DP, name (links to profile), team and eFootball username.
+    const head = `
+      <div class="squad-head">
+        ${ui.avatar(player || name, 'lg')}
+        <div class="min-w-0">
+          <p class="squad-head__name">${player && player.id ? ui.playerLink(player) : e(name)}</p>
+          <p class="squad-head__meta">
+            ${player && player.team_name ? `<span>${ui.icon('shield', '')}${e(player.team_name)}</span>` : ''}
+            ${player && player.efootball_username ? `<span class="match-user">${ui.icon('gamepad-2', '')}<span>${e(player.efootball_username)}</span></span>` : ''}
+          </p>
+        </div>
+      </div>`;
+    const modal = ui.modal({ title: `${name} · Squad`, size: 'lg', body: head + ui.state.loading('Loading squad') });
     try {
       const src = await EF.api.getPlayerSquad(player.id);
       if (!EF.utils.isProofData(src)) {
-        modal.setBody(ui.state.empty({ icon: 'image-off', title: 'No squad uploaded', message: `${name} has not uploaded a squad screenshot yet.` }));
+        modal.setBody(head + ui.state.empty({ icon: 'image-off', title: 'No squad uploaded', message: `${name} has not uploaded a squad screenshot yet.` }));
         ui.icons();
         return;
       }
-      modal.setBody(`
+      modal.setBody(`${head}
         <figure class="proof-view">
           <button type="button" class="proof-view__img" title="Click to zoom" data-proof-zoom><img src="${src}" alt="Squad of ${e(name)}"></button>
           <figcaption class="proof-view__cap">
-            <span>${ui.icon('users', '')}<b>${e(name)}</b>${player.team_name ? ` · ${e(player.team_name)}` : ''}</span>
+            <span class="text-xs text-muted">Tap the image to zoom</span>
             <a href="${src}" download="squad-${e(String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30))}.jpg" class="btn btn-ghost btn-xs">${ui.icon('download', '')}Download</a>
           </figcaption>
         </figure>`);
