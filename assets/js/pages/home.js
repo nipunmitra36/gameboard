@@ -349,7 +349,7 @@ EF.boot(async function homePage() {
 
     const slide = (p, index, clone = false) => `
       <div class="player-carousel__slide" role="group" aria-label="Player ${index + 1} of ${latestPlayers.length}"${clone ? ' aria-hidden="true" inert' : ''}>
-        <a href="players.html" class="player-card ${p.status === 'approved' ? 'is-active' : 'is-pending'}"${clone ? ' tabindex="-1"' : ''}>
+        <a href="${ui.playerHref(p.id)}" class="player-card ${p.status === 'approved' ? 'is-active' : 'is-pending'}"${clone ? ' tabindex="-1"' : ''}>
           <div class="player-card__media">
             ${ui.avatar(p, 'xl')}
             <span class="player-card__status">${p.status === 'approved' ? 'Active' : 'Pending'}</span>
@@ -498,7 +498,7 @@ EF.boot(async function homePage() {
   /** Scrolling updates bar under the hero: notices, news, live/next matches, results, registration. */
   function renderTicker(d, posts) {
     const items = [];
-    const name = (p) => e((p && p.player_name) || 'TBD');
+    const name = (p) => ui.playerLink(p);
     const when = (iso) => `${relativeDay(iso) || formatDate(iso, { day: 'numeric', month: 'short' })}, ${formatTime(iso)}`;
     const t = d && d.tournament;
     const matches = (d && d.matches) || [];

@@ -592,7 +592,7 @@
       <div class="match-side flex items-center gap-3 min-w-0 ${alignRight ? 'flex-row-reverse text-right' : ''}${winner ? ' is-win' : ''}${loser ? ' is-lose' : ''}">
         <span class="hidden min-[400px]:inline-flex">${ui.winnerAvatar(player || 'TBD', 'md', { win: winner, lose: loser })}</span>
         <div class="min-w-0">
-          <p class="font-display text-[17px] sm:text-lg font-bold leading-tight match-name ${winner ? 'text-gold' : 'text-white'}">${winner ? `<span class="min-[400px]:hidden">👑 </span>` : ''}${e(player ? player.player_name : 'TBD')}</p>
+          <p class="font-display text-[17px] sm:text-lg font-bold leading-tight match-name ${winner ? 'text-gold' : 'text-white'}">${winner ? `<span class="min-[400px]:hidden">👑 </span>` : ''}${ui.playerLink(player)}</p>
           <p class="text-xs text-muted truncate">${e(player ? player.team_name : '—')}</p>
           ${player && player.efootball_username ? `<p class="match-user" title="eFootball username">${ui.icon('gamepad-2', '')}<span>${e(player.efootball_username)}</span></p>` : ''}
           ${winner ? ui.winChip() : ''}
@@ -783,7 +783,7 @@
     const side = (p, win, lose, align) => `
       <div class="mcard__side mcard__side--${align}${win ? ' is-win' : ''}${lose ? ' is-lose' : ''}">
         <span class="mcard__dp">${ui.winnerAvatar(p, 'lg', { win, lose })}</span>
-        <p class="mcard__name">${e(p.player_name || 'TBD')}</p>
+        <p class="mcard__name">${ui.playerLink(p)}</p>
         <p class="mcard__team">${e(p.team_name || '—')}</p>
         ${win ? ui.winChip() : ''}
       </div>`;
@@ -820,6 +820,10 @@
 
   /** Link to a player's public profile page. */
   ui.playerHref = (id) => `player.html?id=${encodeURIComponent(id || '')}`;
+  /** Player name as a link to their profile (plain text for TBD / unknown players). */
+  ui.playerLink = (p, cls = '') => (p && p.id && p.player_name
+    ? `<a href="${ui.playerHref(p.id)}" class="player-link ${cls}">${e(p.player_name)}</a>`
+    : e((p && p.player_name) || 'TBD'));
 
   /** Badges for a News & Notices card (admin post or auto-generated story). */
   ui.newsBadges = (post) => {
