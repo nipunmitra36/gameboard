@@ -132,6 +132,13 @@ EF.boot(async function fixturesPage() {
   }
 
   el.list.addEventListener('click', (ev) => {
+    const squad = ev.target.closest('[data-view-squad]');
+    if (squad) {
+      const m = view.matches.find((x) => (x.home && x.home.id === squad.dataset.viewSquad) || (x.away && x.away.id === squad.dataset.viewSquad));
+      const p = m && (m.home && m.home.id === squad.dataset.viewSquad ? m.home : m.away);
+      if (p) ui.openSquad(p);
+      return;
+    }
     const btn = ev.target.closest('[data-view-proof]');
     if (!btn) return;
     const match = view.matches.find((m) => m.id === btn.dataset.viewProof);

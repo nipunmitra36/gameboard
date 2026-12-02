@@ -2153,3 +2153,10 @@ button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-
 .top-row { border-style: dashed; border-width: 1.5px; border-color: rgba(var(--rank-rgb), 0.7); }
 .top-row:hover { border-color: rgb(var(--rank-rgb)); }
 .top-row.rank-4 { --rank-rgb: 115, 115, 255; }
+
+/* ---------- Fixtures: small per-player Squad button ---------- */
+.squad-mini { display: flex; width: max-content; align-items: center; gap: 4px; margin-top: 5px; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; color: var(--neon); background: rgba(var(--neon-rgb), 0.08); border: 1px solid rgba(var(--neon-rgb), 0.4); cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.squad-mini svg { width: 11px; height: 11px; }
+.squad-mini:hover, .squad-mini:focus-visible { background: rgba(var(--neon-rgb), 0.18); border-color: var(--neon); }
+.squad-mini.is-empty { color: var(--text-soft); background: rgba(255, 255, 255, 0.04); border-color: var(--line-strong); }
+.match-side.flex-row-reverse .squad-mini { margin-left: auto; }
