@@ -31,16 +31,6 @@ EF.boot(async function homePage() {
   const rowsSkeleton = (n) => Array.from({ length: n }, () => '<div class="skeleton h-[132px] rounded-2xl"></div>').join('');
   const panelEmpty = (icon, title, message) => `<div class="py-2">${ui.state.empty({ icon, title, message })}</div>`;
   let countdownInterval = null;
-  let playersInterval = null;
-  let playersResetTimeout = null;
-  let playersAdvance = null;
-  let playersBack = null;
-  let playersNext = null;
-  let playersCanRotate = false;
-  let playersHovered = false;
-  let playersFocused = false;
-  let playersVisibleCount = 0;
-  let latestPlayers = [];
 
   function renderCountdown(startDate) {
     if (countdownInterval) window.clearInterval(countdownInterval);
@@ -221,7 +211,6 @@ EF.boot(async function homePage() {
   });
 
   function showError(message) {
-    clearPlayersCarousel();
     el.title.textContent = 'Tournament';
     el.joinPanel.innerHTML = ui.state.error({ message, retry: false });
     [el.upcoming, el.results].forEach((c) => { c.innerHTML = ui.state.error({ message }); });
@@ -231,7 +220,6 @@ EF.boot(async function homePage() {
   }
 
   function renderNoTournament() {
-    clearPlayersCarousel();
     renderCountdown(null);
     el.title.innerHTML = 'Season<br><span class="text-white">Loading</span>';
     el.season.textContent = 'Coming soon';
@@ -338,162 +326,25 @@ EF.boot(async function homePage() {
 
   function renderPlayers(d) {
     el.playersTotal.innerHTML = `<span class="hidden sm:inline">Total: </span>${EF.utils.escapeHtml(EF.utils.plural(d.players.length, 'Player'))}`;
-    clearPlayersCarousel();
-    latestPlayers = [...d.players].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-
-    if (!latestPlayers.length) {
+    const players = [...d.players].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    if (!players.length) {
       el.players.innerHTML = ui.state.empty({ icon: 'user-plus', title: 'Be the first to join', message: 'Registered players will appear here.' });
       return;
     }
-    playersVisibleCount = window.matchMedia('(min-width: 640px)').matches ? 4 : 2;
-
-    const slide = (p, index, clone = false) => `
-      <div class="player-carousel__slide" role="group" aria-label="Player ${index + 1} of ${latestPlayers.length}"${clone ? ' aria-hidden="true" inert' : ''}>
-        <a href="${ui.playerHref(p.id)}" class="player-card ${p.status === 'approved' ? 'is-active' : 'is-pending'}"${clone ? ' tabindex="-1"' : ''}>
-          <div class="player-card__media">
-            ${ui.avatar(p, 'xl')}
-            <span class="player-card__status">${p.status === 'approved' ? 'Active' : 'Pending'}</span>
-          </div>
-          <div class="player-card__body">
-            <p class="player-card__name">${e(p.player_name)}</p>
-            <p class="player-card__team">${ui.icon('shield', '')}<span>${e(p.team_name)}</span></p>
-            ${p.efootball_username ? `<p class="player-card__user">@${e(p.efootball_username)}</p>` : ''}
-          </div>
-        </a>
-      </div>`;
-    const slides = latestPlayers.map((p, index) => slide(p, index));
-    if (latestPlayers.length > playersVisibleCount) {
-      slides.push(...latestPlayers.slice(0, playersVisibleCount).map((p, index) => slide(p, index, true)));
-    }
-
-    const canSlide = latestPlayers.length > playersVisibleCount;
-    el.players.innerHTML = `
-      <div class="player-carousel__viewport">
-        <div class="player-carousel__track">${slides.join('')}</div>
-      </div>
-      ${canSlide ? `
-      <button type="button" class="player-carousel__nav player-carousel__nav--prev" data-carousel="prev" aria-label="Previous players">${ui.icon('chevron-left', '')}</button>
-      <button type="button" class="player-carousel__nav player-carousel__nav--next" data-carousel="next" aria-label="Next players">${ui.icon('chevron-right', '')}</button>` : ''}`;
+    el.players.innerHTML = players.map((p) => `
+      <a href="${ui.playerHref(p.id)}" class="player-card ${p.status === 'approved' ? 'is-active' : 'is-pending'}">
+        <div class="player-card__media">
+          ${ui.avatar(p, 'xl')}
+          <span class="player-card__status">${p.status === 'approved' ? 'Active' : 'Pending'}</span>
+        </div>
+        <div class="player-card__body">
+          <p class="player-card__name">${e(p.player_name)}</p>
+          <p class="player-card__team">${ui.icon('shield', '')}<span>${e(p.team_name)}</span></p>
+          ${p.efootball_username ? `<p class="player-card__user">@${e(p.efootball_username)}</p>` : ''}
+        </div>
+      </a>`).join('');
     ui.icons();
-
-    if (!canSlide) return;
-
-    const track = el.players.querySelector('.player-carousel__track');
-    const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0;
-    const step = track.firstElementChild.getBoundingClientRect().width + gap;
-    let index = 0;
-
-    const updateSlides = () => {
-      Array.from(track.children).forEach((item, itemIndex) => {
-        const visible = itemIndex >= index && itemIndex < index + playersVisibleCount && itemIndex < latestPlayers.length;
-        item.setAttribute('aria-hidden', String(!visible));
-        item.inert = !visible;
-      });
-    };
-    const moveTo = (animate) => {
-      track.style.transition = animate ? '' : 'none';
-      // Whole pixels only: a fractional offset resamples the photos and makes them look blurry.
-      track.style.transform = `translate3d(-${Math.round(step * index)}px, 0, 0)`;
-      if (!animate) {
-        track.offsetWidth;
-        track.style.transition = '';
-      }
-      updateSlides();
-    };
-
-    playersAdvance = () => {
-      index += 1;
-      moveTo(true);
-      if (index === latestPlayers.length) {
-        playersResetTimeout = window.setTimeout(() => {
-          index = 0;
-          moveTo(false);
-          playersResetTimeout = null;
-        }, 550);
-      }
-    };
-    playersBack = () => {
-      if (playersResetTimeout) { window.clearTimeout(playersResetTimeout); playersResetTimeout = null; }
-      if (index === 0) {
-        // Jump (unseen) to the cloned copy at the end, then slide back one.
-        index = latestPlayers.length;
-        moveTo(false);
-      }
-      index -= 1;
-      moveTo(true);
-    };
-    playersNext = () => {
-      if (playersResetTimeout) { window.clearTimeout(playersResetTimeout); playersResetTimeout = null; index = 0; moveTo(false); }
-      playersAdvance();
-    };
-    playersCanRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    updateSlides();
-    startPlayersCarousel();
   }
-
-  el.players.addEventListener('click', (ev) => {
-    const btn = ev.target.closest('[data-carousel]');
-    if (!btn) return;
-    ev.preventDefault();
-    if (btn.dataset.carousel === 'prev') { if (playersBack) playersBack(); } else if (playersNext) playersNext();
-    // Restart the auto-slide timer so it doesn't jump right after a manual move.
-    stopPlayersCarousel();
-    syncPlayersCarousel();
-  });
-
-  function stopPlayersCarousel() {
-    if (playersInterval) window.clearInterval(playersInterval);
-    playersInterval = null;
-  }
-
-  function clearPlayersCarousel() {
-    stopPlayersCarousel();
-    if (playersResetTimeout) window.clearTimeout(playersResetTimeout);
-    playersResetTimeout = null;
-    playersAdvance = null;
-    playersBack = null;
-    playersNext = null;
-    playersCanRotate = false;
-    playersVisibleCount = 0;
-    latestPlayers = [];
-  }
-
-  function startPlayersCarousel() {
-    if (!playersCanRotate || !playersAdvance || playersInterval || playersHovered || playersFocused || document.hidden) return;
-    playersInterval = window.setInterval(playersAdvance, 3500);
-  }
-
-  function syncPlayersCarousel() {
-    if (playersHovered || playersFocused || document.hidden) stopPlayersCarousel();
-    else startPlayersCarousel();
-  }
-
-  el.players.addEventListener('mouseenter', () => {
-    playersHovered = true;
-    syncPlayersCarousel();
-  });
-  el.players.addEventListener('mouseleave', () => {
-    playersHovered = false;
-    syncPlayersCarousel();
-  });
-  el.players.addEventListener('focusin', () => {
-    playersFocused = true;
-    syncPlayersCarousel();
-  });
-  el.players.addEventListener('focusout', (event) => {
-    if (!el.players.contains(event.relatedTarget)) {
-      playersFocused = false;
-      syncPlayersCarousel();
-    }
-  });
-  document.addEventListener('visibilitychange', syncPlayersCarousel);
-  let playersResizeTimeout = null;
-  window.addEventListener('resize', () => {
-    window.clearTimeout(playersResizeTimeout);
-    playersResizeTimeout = window.setTimeout(() => {
-      if (latestPlayers.length) renderPlayers({ players: latestPlayers });
-    }, 150);
-  });
 
   /** Scrolling updates bar under the hero: notices, news, live/next matches, results, registration. */
   function renderTicker(d, posts) {
