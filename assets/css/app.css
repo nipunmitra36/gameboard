@@ -2022,3 +2022,32 @@ button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-
 
 /* Hero: no overlay on the background video */
 .hero-scrim, .hero__glow, .hero__stripes { display: none; }
+
+/* ---------- Home overview: compact match cards and table rows ---------- */
+.home-overview .mcard__head { padding: 7px 12px; }
+.home-overview .mcard__body { padding: 10px 10px 12px; gap: 6px; }
+.home-overview .mcard:has(.is-win) .mcard__body { padding-top: 10px; }
+.home-overview .mcard__dp { margin-top: 10px; margin-bottom: 4px; }
+.home-overview .mcard__dp .avatar { width: 40px; height: 40px; font-size: 14px; }
+.home-overview .win-avatar.is-win::after { inset: -4px; }
+.home-overview .mcard__name { font-size: 13px; min-height: 2.3em; }
+.home-overview .mcard__team { font-size: 11px; }
+.home-overview .mcard__mid { min-width: 56px; gap: 4px; }
+.home-overview .mcard__vs { width: 36px; height: 36px; font-size: 15px; }
+.home-overview .mcard__score { font-size: 21px; padding: 3px 8px; }
+.home-overview .mcard__score i { font-size: 16px; }
+.home-overview .mcard__when { font-size: 11px; }
+.home-overview .mcard__foot { padding: 0 10px 10px; }
+.home-overview .mcard__side .win-chip, .home-overview .draw-chip { margin-top: 3px; }
+#home-upcoming, #home-results, #home-table > .top-list { gap: 8px; }
+.home-overview .top-row { gap: 10px; padding: 8px 12px 8px 8px; }
+.home-overview .top-row__pos { width: 28px; height: 28px; font-size: 15px; }
+.home-overview .top-row__dp .avatar { width: 38px; height: 38px; font-size: 13px; }
+.home-overview .top-row__name { font-size: 14px; }
+.home-overview .top-row__pts { min-width: 44px; padding: 4px 7px; }
+.home-overview .top-row__pts span { font-size: 19px; }
+/* The crown + gold name already mark the winner on the home cards. */
+.home-overview .mcard__side .win-chip { display: none; }
+.home-overview .mcard__foot { padding: 0 10px 8px; margin-top: -2px; }
+.home-overview .mcard__proof { padding: 3px 10px; font-size: 11px; min-height: 0; }
+.home-overview .mcard__proof svg { width: 12px; height: 12px; }
