@@ -46,6 +46,16 @@
       soft: 'rgba(220, 220, 255, 0.78)',
       plate: 'rgba(2, 2, 40, 0.8)',
     },
+    emerald: {
+      label: 'Emerald',
+      bg: ['#010a04', '#04351a', '#0c7a3a'],
+      ray: '60, 255, 140',
+      edge: ['#f3d3a0', '#b07a45', '#5e3a1a', '#e2b27a', '#8a5a2e'],
+      accent: '#5dffa0',
+      text: '#ffffff',
+      soft: 'rgba(220, 255, 232, 0.8)',
+      plate: 'rgba(2, 14, 8, 0.82)',
+    },
   };
 
   const defaults = () => ({
@@ -58,6 +68,8 @@
     b1: 'Shooting', b1v: 2,
     b2: 'Dribbling', b2v: 2,
     style: 'epic',
+    layout: 'classic',
+    stars: 5,
     zoom: 100, dx: 0, dy: 0,
   });
 
@@ -362,17 +374,229 @@
     ctx.restore();
   }
 
-  function draw(canvas, d, img) {
+  /* ---------------- Full-art layout (original design) ---------------- */
+  function star(ctx, cx, cy, r, r2) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i += 1) {
+      const a = (Math.PI / 5) * i - Math.PI / 2;
+      const rr = i % 2 ? r2 : r;
+      if (i === 0) ctx.moveTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a));
+      else ctx.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a));
+    }
+    ctx.closePath();
+  }
+
+  function drawShards(ctx, s) {
+    const bg = ctx.createRadialGradient(W * 0.6, H * 0.35, 40, W * 0.5, H * 0.5, H * 0.8);
+    bg.addColorStop(0, s.bg[2]);
+    bg.addColorStop(0.5, s.bg[1]);
+    bg.addColorStop(1, s.bg[0]);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    // Concentric tilted hexagon outlines with a glow.
+    ctx.save();
+    ctx.translate(W * 0.62, H * 0.36);
+    ctx.rotate(0.22);
+    for (let i = 0; i < 6; i += 1) {
+      hexBadge(ctx, 0, 0, 170 + i * 120);
+      ctx.lineWidth = 26 - i * 3;
+      ctx.strokeStyle = `rgba(${s.ray}, ${0.34 - i * 0.045})`;
+      ctx.shadowColor = `rgba(${s.ray}, 0.9)`;
+      ctx.shadowBlur = 40;
+      ctx.stroke();
+    }
+    ctx.restore();
+    // Soft light spots.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    [[0.08, 0.5, 0.55], [0.9, 0.12, 0.45], [0.95, 0.7, 0.35], [0.2, 0.08, 0.3]].forEach(([x, y, a]) => {
+      const g = ctx.createRadialGradient(W * x, H * y, 0, W * x, H * y, 260);
+      g.addColorStop(0, `rgba(${s.ray}, ${a})`);
+      g.addColorStop(1, `rgba(${s.ray}, 0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    });
+    ctx.restore();
+  }
+
+  function drawCover(ctx, img, d, box) {
+    const base = Math.max(box.w / img.width, box.h / img.height);
+    const scale = base * (d.zoom / 100);
+    const w = img.width * scale;
+    const h = img.height * scale;
+    const x = box.x + (box.w - w) / 2 + (d.dx / 100) * box.w * 0.5;
+    const y = box.y + (box.h - h) / 2 + (d.dy / 100) * box.h * 0.5;
+    ctx.drawImage(img, x, y, w, h);
+  }
+
+  function drawFullArt(ctx, d, s, imgs) {
+    drawShards(ctx, s);
+
+    // Main photo fills the card (or a hint when empty).
+    if (imgs.main) {
+      drawCover(ctx, imgs.main, d, { x: 0, y: 0, w: W, h: H });
+    } else {
+      ctx.fillStyle = s.soft;
+      ctx.font = `600 32px ${BODY}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('Upload a player photo', W * 0.6, H / 2);
+    }
+
+    // Shade top-left (rating) and bottom (name) so the text stays readable.
+    const tl = ctx.createRadialGradient(170, 220, 20, 170, 220, 430);
+    tl.addColorStop(0, 'rgba(0,0,0,0.45)');
+    tl.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = tl;
+    ctx.fillRect(0, 0, W, H);
+    const bottom = ctx.createLinearGradient(0, H - 520, 0, H);
+    bottom.addColorStop(0, 'rgba(0,0,0,0)');
+    bottom.addColorStop(0.55, 'rgba(0,0,0,0.55)');
+    bottom.addColorStop(1, 'rgba(0,0,0,0.9)');
+    ctx.fillStyle = bottom;
+    ctx.fillRect(0, H - 520, W, 520);
+
+    // Action photo, bottom-left, with a glow.
+    if (imgs.action) {
+      const bh = 560;
+      const scale = Math.min(bh / imgs.action.height, 460 / imgs.action.width);
+      const bw = imgs.action.width * scale;
+      const h2 = imgs.action.height * scale;
+      ctx.save();
+      ctx.shadowColor = `rgba(${s.ray}, 0.95)`;
+      ctx.shadowBlur = 34;
+      ctx.drawImage(imgs.action, 40, H - h2 - 60, bw, h2);
+      ctx.restore();
+    }
+
+    // Rating + position.
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = 'rgba(0,0,0,0.75)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 4;
+    ctx.font = `800 ${String(d.rating).length > 2 ? 200 : 220}px ${DISPLAY}`;
+    ctx.fillText(String(d.rating || ''), 205, 245);
+    ctx.font = `800 110px ${DISPLAY}`;
+    ctx.fillText(d.position, 205, 350);
+    ctx.restore();
+
+    // Club badge (optional upload).
+    if (imgs.badge) {
+      const size = 190;
+      const sc = Math.min(size / imgs.badge.width, size / imgs.badge.height);
+      const bw = imgs.badge.width * sc;
+      const bh = imgs.badge.height * sc;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.6)';
+      ctx.shadowBlur = 16;
+      ctx.drawImage(imgs.badge, 205 - bw / 2, 390 + (size - bh) / 2, bw, bh);
+      ctx.restore();
+    }
+
+    // Name + height / best positions line.
+    const name = d.name || 'Player Name';
+    const nx = W / 2 + (imgs.action ? 70 : 0);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = 'rgba(0,0,0,0.9)';
+    ctx.shadowBlur = 14;
+    fitFont(ctx, name, (z) => `700 ${z}px ${BODY}`, 66, 32, imgs.action ? W - 380 : W - 220);
+    ctx.fillText(name, nx, H - 255);
+    const best = (d.best && d.best.length ? d.best : [d.position]).slice(0, 4).join(' · ');
+    const info = [d.height ? `${d.height} cm` : '', best].filter(Boolean).join('   |   ');
+    ctx.font = `600 28px ${BODY}`;
+    ctx.fillStyle = s.soft;
+    ctx.fillText(info, nx, H - 208);
+    ctx.restore();
+
+    // Bottom plate: booster slots + stars.
+    const pw = 400;
+    const px = (W - pw) / 2;
+    const py = H - 180;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(px - 50, H);
+    ctx.lineTo(px, py);
+    ctx.lineTo(px + pw, py);
+    ctx.lineTo(px + pw + 50, H);
+    ctx.closePath();
+    ctx.fillStyle = s.plate;
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = metal(ctx, s, px, 0, px + pw, 0);
+    ctx.stroke();
+
+    const slots = d.booster === 'double' ? 2 : d.booster === 'single' ? 1 : 0;
+    [W / 2 - 70, W / 2 + 70].forEach((cx, i) => {
+      const lit = i < slots;
+      const cy = py + 62;
+      hexBadge(ctx, cx, cy, 44);
+      ctx.fillStyle = lit ? `rgba(${s.ray}, 0.18)` : 'rgba(255,255,255,0.05)';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = lit ? s.accent : 'rgba(255,255,255,0.28)';
+      ctx.shadowColor = lit ? s.accent : 'transparent';
+      ctx.shadowBlur = lit ? 22 : 0;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      bolt(ctx, cx, cy, 44);
+      ctx.fillStyle = lit ? s.accent : 'rgba(255,255,255,0.3)';
+      ctx.fill();
+    });
+
+    const stars = Math.max(0, Math.min(5, d.stars | 0));
+    ctx.fillStyle = '#ffe14a';
+    ctx.shadowColor = 'rgba(255, 220, 60, 0.8)';
+    ctx.shadowBlur = 10;
+    for (let i = 0; i < stars; i += 1) {
+      star(ctx, W / 2 + (i - (stars - 1) / 2) * 62, H - 42, 24, 10);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawThinFrame(ctx, s) {
+    ctx.save();
+    cardPath(ctx, 7, 7, W - 14, H - 14, 36);
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = metal(ctx, s, 0, 0, W, H);
+    ctx.stroke();
+    // Corner brackets.
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = metal(ctx, s, 0, 0, W, 0);
+    const L = 90;
+    [[28, 28, 1, 1], [W - 28, 28, -1, 1], [28, H - 28, 1, -1], [W - 28, H - 28, -1, -1]].forEach(([x, y, sx, sy]) => {
+      ctx.beginPath();
+      ctx.moveTo(x, y + sy * L);
+      ctx.lineTo(x, y + sy * 18);
+      ctx.lineTo(x + sx * 18, y);
+      ctx.lineTo(x + sx * L, y);
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function draw(canvas, d, imgs = {}) {
     const s = STYLES[d.style] || STYLES.epic;
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, W, H);
     ctx.save();
+    if (d.layout === 'full') {
+      cardPath(ctx, 0, 0, W, H, 40);
+      ctx.clip();
+      drawFullArt(ctx, d, s, imgs);
+      ctx.restore();
+      drawThinFrame(ctx, s);
+      return;
+    }
     cardPath(ctx, 0, 0, W, H, CUT);
     ctx.clip();
     drawBackground(ctx, s);
-    drawPhoto(ctx, img, d, s);
+    drawPhoto(ctx, imgs.main, d, s);
     drawRating(ctx, d, s);
     drawBooster(ctx, d, s);
     drawPlate(ctx, d, s);
@@ -387,8 +611,8 @@
     const e = EF.utils.escapeHtml;
     const d = defaults();
     if (player && player.player_name) d.name = player.player_name;
-    let img = null;
-    let photoUrl = null;
+    const imgs = { main: null, badge: null, action: null };
+    const urls = {};
 
     const opt = (list, val) => list.map((p) => `<option value="${e(p)}" ${p === val ? 'selected' : ''}>${e(p)}</option>`).join('');
     const skills = `<datalist id="cm-skills">${BOOSTER_SKILLS.map((k) => `<option value="${e(k)}">`).join('')}</datalist>`;
@@ -404,12 +628,29 @@
       <div class="cm mt-6">
         <div class="cm__preview"><canvas class="cm__canvas" data-cm-canvas aria-label="Player card preview" role="img"></canvas></div>
         <form class="cm__form" data-cm-form novalidate>
+          <fieldset class="cm__group">
+            <legend>Layout</legend>
+            <div class="cm__seg">
+              ${[['classic', 'Classic'], ['full', 'Full art']].map(([v, l]) => `<label><input type="radio" name="layout" value="${v}" ${d.layout === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
+            </div>
+          </fieldset>
+
           <div class="cm__group">
             <label class="cm__upload">
-              <input type="file" accept="image/png,image/jpeg,image/webp" data-cm-file hidden>
-              ${ui.icon('image-plus', '')}<span data-cm-file-label>Upload player photo</span>
+              <input type="file" accept="image/png,image/jpeg,image/webp" data-cm-file="main" hidden>
+              ${ui.icon('image-plus', '')}<span data-cm-file-label="main">Upload player photo</span>
             </label>
-            <p class="cm__hint">Tip: a PNG cut-out (transparent background) looks best.</p>
+            <div class="cm__uploads" data-cm-full-only hidden>
+              <label class="cm__upload cm__upload--sm">
+                <input type="file" accept="image/png,image/jpeg,image/webp" data-cm-file="badge" hidden>
+                ${ui.icon('shield', '')}<span data-cm-file-label="badge">Club badge (optional)</span>
+              </label>
+              <label class="cm__upload cm__upload--sm">
+                <input type="file" accept="image/png,image/jpeg,image/webp" data-cm-file="action" hidden>
+                ${ui.icon('image', '')}<span data-cm-file-label="action">Action photo (optional)</span>
+              </label>
+            </div>
+            <p class="cm__hint">Tip: a PNG cut-out (transparent background) looks best. In Full art, the main photo fills the whole card.</p>
             <div class="cm__sliders" data-cm-sliders hidden>
               <label>Zoom <input type="range" name="zoom" min="40" max="250" value="100"></label>
               <label>Move ← → <input type="range" name="dx" min="-100" max="100" value="0"></label>
@@ -423,6 +664,7 @@
             <label class="cm__field"><span>Rating</span><input class="input" name="rating" type="number" min="40" max="130" value="${d.rating}"></label>
             <label class="cm__field"><span>Height (cm)</span><input class="input" name="height" type="number" min="150" max="215" placeholder="e.g. 178" value=""></label>
             <label class="cm__field"><span>Card style</span><select class="select" name="style">${Object.entries(STYLES).map(([k, v]) => `<option value="${k}" ${k === d.style ? 'selected' : ''}>${e(v.label)}</option>`).join('')}</select></label>
+            <label class="cm__field"><span>Stars</span><select class="select" name="stars">${[0, 1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${n === d.stars ? 'selected' : ''}>${n ? '★'.repeat(n) : 'None'}</option>`).join('')}</select></label>
           </div>
 
           <fieldset class="cm__group">
@@ -452,14 +694,14 @@
 
     const canvas = root.querySelector('[data-cm-canvas]');
     const form = root.querySelector('[data-cm-form]');
-    const fileInput = root.querySelector('[data-cm-file]');
-    const fileLabel = root.querySelector('[data-cm-file-label]');
     const sliders = root.querySelector('[data-cm-sliders]');
+    const fullOnly = root.querySelector('[data-cm-full-only]');
+    const fileText = { main: 'Change photo', badge: 'Change club badge', action: 'Change action photo' };
 
     let frame = 0;
     const render = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => draw(canvas, d, img));
+      frame = requestAnimationFrame(() => draw(canvas, d, imgs));
     };
 
     const read = () => {
@@ -480,6 +722,9 @@
       d.dx = parseInt(f.get('dx'), 10) || 0;
       d.dy = parseInt(f.get('dy'), 10) || 0;
       d.best = f.getAll('best').map(String);
+      d.layout = String(f.get('layout') || 'classic');
+      d.stars = parseInt(f.get('stars'), 10) || 0;
+      fullOnly.hidden = d.layout !== 'full';
       root.querySelector('[data-cm-boosters]').hidden = d.booster === 'none';
       root.querySelector('[data-cm-b2]').hidden = d.booster !== 'double';
       render();
@@ -496,17 +741,23 @@
     form.addEventListener('input', read);
     form.addEventListener('submit', (ev) => ev.preventDefault());
 
-    fileInput.addEventListener('change', () => {
-      const file = fileInput.files && fileInput.files[0];
+    root.querySelectorAll('[data-cm-file]').forEach((input) => input.addEventListener('change', () => {
+      const key = input.dataset.cmFile;
+      const file = input.files && input.files[0];
       if (!file) return;
       if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { ui.toast('Please choose a PNG, JPG or WebP image.', 'error'); return; }
-      if (photoUrl) URL.revokeObjectURL(photoUrl);
-      photoUrl = URL.createObjectURL(file);
+      if (urls[key]) URL.revokeObjectURL(urls[key]);
+      urls[key] = URL.createObjectURL(file);
       const im = new Image();
-      im.onload = () => { img = im; sliders.hidden = false; fileLabel.textContent = 'Change photo'; render(); };
+      im.onload = () => {
+        imgs[key] = im;
+        if (key === 'main') sliders.hidden = false;
+        root.querySelector(`[data-cm-file-label="${key}"]`).textContent = fileText[key];
+        render();
+      };
       im.onerror = () => ui.toast('That image could not be opened.', 'error');
-      im.src = photoUrl;
-    });
+      im.src = urls[key];
+    }));
 
     const slug = () => (d.name || 'player').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'player';
     const save = (url, ext) => {
@@ -545,6 +796,8 @@
     const fontsReady = document.fonts && document.fonts.load
       ? Promise.all([
         document.fonts.load(`italic 900 80px ${DISPLAY}`),
+        document.fonts.load(`800 80px ${DISPLAY}`),
+        document.fonts.load(`700 40px ${BODY}`),
         document.fonts.load(`italic 800 60px ${DISPLAY}`),
         document.fonts.load(`italic 700 40px ${DISPLAY}`),
         document.fonts.load(`700 20px ${BODY}`),
