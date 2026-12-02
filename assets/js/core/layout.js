@@ -25,23 +25,23 @@
 
     return `
       <header class="site-header" data-site-header>
-        <div class="container-ef !max-w-[1400px] flex items-center justify-between gap-4 h-16 lg:h-[76px]">
-          <a href="index.html" class="flex items-center gap-3 min-w-0" aria-label="${e(siteName())} home">
-            ${ui.logo(40)}
+        <div class="container-ef !max-w-[1400px] flex items-center justify-between gap-3 h-14 lg:h-16">
+          <a href="index.html" class="flex items-center gap-2.5 min-w-0 shrink-0" aria-label="${e(siteName())} home">
+            ${ui.logo(34)}
             <span class="min-w-0 leading-none">
-              <span class="block font-display font-black italic text-[22px] sm:text-[26px] uppercase text-neon truncate max-w-[52vw] sm:max-w-[300px]">${e(siteName())}</span>
-              <span class="block text-[10px] font-semibold uppercase tracking-[.3em] text-white mt-0.5 truncate" data-brand-season>Tournament Hub</span>
+              <span class="block font-display font-black italic text-[20px] sm:text-[22px] uppercase text-neon truncate max-w-[52vw] sm:max-w-[240px]">${e(siteName())}</span>
+              <span class="block text-[9px] font-semibold uppercase tracking-[.28em] text-white mt-0.5 truncate" data-brand-season>Tournament Hub</span>
             </span>
           </a>
-          <nav class="hidden xl:flex items-center gap-1" aria-label="Primary">${links}</nav>
-          <div class="flex items-center gap-2">
-            <button type="button" class="btn btn-primary btn-sm hidden sm:inline-flex" data-action="join">${ui.icon('trophy', '')}Join Tournament</button>
-            <a href="profile.html" class="btn ${page === 'profile' ? 'btn-primary' : 'btn-outline'} btn-sm hidden sm:inline-flex" ${page === 'profile' ? 'aria-current="page"' : ''}><span class="inline-flex items-center justify-center w-7 h-7 rounded-full border border-white/10 bg-white/5">${ui.icon('user-round', '')}</span>My Profile</a>
-            <a href="controlleradmin/index.html" class="btn btn-outline btn-sm hidden xl:inline-flex">${ui.icon('lock', '')}Admin Login</a>
-            <button type="button" class="icon-btn xl:hidden" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">${ui.icon('menu', '')}</button>
+          <nav class="site-nav hidden lg:flex items-center gap-0.5" aria-label="Primary">${links}</nav>
+          <div class="site-actions flex items-center gap-1.5 shrink-0">
+            <button type="button" class="btn btn-primary btn-sm hidden sm:inline-flex" data-action="join" aria-label="Join Tournament">${ui.icon('trophy', '')}<span class="lg:hidden xl:inline">Join Tournament</span><span class="hidden lg:inline xl:hidden">Join</span></button>
+            <a href="profile.html" class="btn ${page === 'profile' ? 'btn-primary' : 'btn-outline'} btn-sm hidden sm:inline-flex" aria-label="My Profile" ${page === 'profile' ? 'aria-current="page"' : ''}>${ui.icon('user-round', '')}<span class="lg:hidden xl:inline">My Profile</span></a>
+            <a href="controlleradmin/index.html" class="btn btn-outline btn-sm hidden lg:inline-flex" aria-label="Admin Login" title="Admin Login">${ui.icon('lock', '')}<span class="hidden xl:inline">Admin</span></a>
+            <button type="button" class="icon-btn lg:hidden" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">${ui.icon('menu', '')}</button>
           </div>
         </div>
-        <div id="mobile-nav" class="mobile-nav xl:hidden" hidden>
+        <div id="mobile-nav" class="mobile-nav lg:hidden" hidden>
           <nav class="container-ef py-4 grid gap-1" aria-label="Mobile">
             ${mobileLinks}
             <div class="grid grid-cols-2 gap-2 mt-3">
@@ -102,7 +102,7 @@
     };
     toggle.addEventListener('click', () => setOpen(menu.hidden));
     menu.addEventListener('click', (ev) => { if (ev.target.closest('a,button')) setOpen(false); });
-    window.addEventListener('resize', () => { if (window.innerWidth >= 1280 && !menu.hidden) setOpen(false); });
+    window.addEventListener('resize', () => { if (window.innerWidth >= 1024 && !menu.hidden) setOpen(false); });
 
     const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
     onScroll();
