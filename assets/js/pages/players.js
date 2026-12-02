@@ -83,7 +83,7 @@ EF.boot(async function playersPage() {
             ${list.map((p) => `
               <tr class="${rowClass(p)}">
                 <td class="num"><span class="pos-chip">${p.position}</span></td>
-                <td><div class="flex items-center gap-3">${ui.avatar(p, 'sm')}<span class="font-semibold text-white">${e(p.player_name)}</span></div></td>
+                <td><div class="flex items-center gap-3">${ui.avatar(p, 'sm')}<a href="${ui.playerHref(p.id)}" class="player-link font-semibold text-white">${e(p.player_name)}</a></div></td>
                 <td>${e(p.team_name)}</td>
                 <td><button type="button" class="copy-user" data-copy="${e(p.efootball_username)}" title="Click to copy" aria-label="Copy username ${e(p.efootball_username)}">${ui.icon('gamepad-2', 'w-3.5 h-3.5')}<span>${e(p.efootball_username)}</span>${ui.icon('copy', 'copy-user__icon')}</button></td>
                 <td>${ui.playerStatusBadge(p.status)}</td>
@@ -99,7 +99,7 @@ EF.boot(async function playersPage() {
             <span class="pos-chip shrink-0">${p.position}</span>
             ${ui.avatar(p)}
             <div class="min-w-0 flex-1">
-              <p class="font-semibold text-white truncate">${e(p.player_name)}</p>
+              <p class="font-semibold text-white truncate"><a href="${ui.playerHref(p.id)}" class="player-link">${e(p.player_name)}</a></p>
               <p class="text-xs text-muted truncate">${e(p.team_name)}</p>
               <button type="button" class="copy-user copy-user--sm" data-copy="${e(p.efootball_username)}" title="Tap to copy" aria-label="Copy username ${e(p.efootball_username)}">${ui.icon('gamepad-2', 'w-3 h-3')}<span>${e(p.efootball_username)}</span>${ui.icon('copy', 'copy-user__icon')}</button>
             </div>

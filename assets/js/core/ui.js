@@ -704,7 +704,7 @@
             <span class="top-row__pos" aria-label="Position ${r.position}">${r.position}</span>
             <span class="top-row__dp">${ui.avatar(r.player, 'md')}</span>
             <div class="top-row__who">
-              <p class="top-row__name">${e(r.player.player_name)}</p>
+              <p class="top-row__name"><a href="${ui.playerHref(r.player.id)}" class="player-link">${e(r.player.player_name)}</a></p>
               <p class="top-row__line">
                 <span title="Played">${r.played} MP</span>
                 <span class="top-row__wdl" title="Wins / Draws / Losses"><b class="w">${r.wins}W</b><b class="d">${r.draws}D</b><b class="l">${r.losses}L</b></span>
@@ -748,7 +748,7 @@
                   <div class="flex items-center gap-2 sm:gap-3 min-w-[140px] sm:min-w-[170px]">
                     ${ui.avatar(r.player, 'sm')}
                     <div class="min-w-0">
-                      <p class="font-semibold text-white truncate max-w-[120px] sm:max-w-[220px]">${e(r.player.player_name)}</p>
+                      <p class="font-semibold text-white truncate max-w-[120px] sm:max-w-[220px]"><a href="${ui.playerHref(r.player.id)}" class="player-link">${e(r.player.player_name)}</a></p>
                       <p class="text-xs text-muted truncate max-w-[120px] sm:max-w-[220px]">${e(r.player.team_name)}</p>
                     </div>
                   </div>
@@ -817,6 +817,9 @@
         ${overview ? `<div class="mcard__foot">${overview}</div>` : ''}
       </div>`;
   };
+
+  /** Link to a player's public profile page. */
+  ui.playerHref = (id) => `player.html?id=${encodeURIComponent(id || '')}`;
 
   /** Badges for a News & Notices card (admin post or auto-generated story). */
   ui.newsBadges = (post) => {
