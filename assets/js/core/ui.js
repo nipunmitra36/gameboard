@@ -700,7 +700,7 @@
     return `
       <ol class="top-list">
         ${rows.slice(0, limit).map((r) => `
-          <li class="top-row rank-${r.position <= 3 ? r.position : 'n'}${r.position === 1 && r.played > 0 ? ' is-leader' : ''}">
+          <li class="top-row rank-${r.position <= 4 ? r.position : 'n'}${r.position === 1 && r.played > 0 ? ' is-leader' : ''}">
             <span class="top-row__pos" aria-label="Position ${r.position}">${r.position}</span>
             <span class="top-row__dp">${ui.avatar(r.player, 'md')}</span>
             <div class="top-row__who">
@@ -742,8 +742,8 @@
           </thead>
           <tbody>
             ${list.map((r) => `
-              <tr class="${r.position <= 3 && r.played > 0 ? 'is-top' : ''} ${r.position === 1 && r.played > 0 ? 'is-leader' : ''}">
-                <td class="num"><span class="pos-chip ${r.played > 0 && r.position <= 3 ? `pos-${r.position}` : ''}">${r.position}</span></td>
+              <tr class="${r.position <= 4 && r.played > 0 ? `is-top rank-${r.position}` : ''} ${r.position === 1 && r.played > 0 ? 'is-leader' : ''}">
+                <td class="num"><span class="pos-chip ${r.played > 0 && r.position <= 4 ? `pos-${r.position}` : ''}">${r.position}</span></td>
                 <td>
                   <div class="flex items-center gap-2 sm:gap-3 min-w-[140px] sm:min-w-[170px]">
                     ${ui.avatar(r.player, 'sm')}

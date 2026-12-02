@@ -2132,3 +2132,24 @@ button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-
 .pp-squad__img.is-zoomed img { max-height: none; }
 .pp-squad__bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .pp-squad .squad-box__empty { border: 1px dashed var(--line-strong); border-radius: 12px; }
+
+/* ---------- Point Table: top 4 with dashed borders and medal colours ---------- */
+.ef-table tbody tr.rank-1 { --rank-rgb: 255, 200, 60; }   /* gold */
+.ef-table tbody tr.rank-2 { --rank-rgb: 210, 214, 240; }  /* silver */
+.ef-table tbody tr.rank-3 { --rank-rgb: 214, 140, 80; }   /* bronze */
+.ef-table tbody tr.rank-4 { --rank-rgb: 115, 115, 255; }  /* blue */
+.ef-table tbody tr.is-top { background: linear-gradient(90deg, rgba(var(--rank-rgb), 0.2), rgba(var(--rank-rgb), 0.04) 60%); }
+.ef-table tbody tr.is-top td { border-top: 1.5px dashed rgba(var(--rank-rgb), 0.75); border-bottom: 1.5px dashed rgba(var(--rank-rgb), 0.75); }
+.ef-table tbody tr.is-top td:first-child { border-left: 1.5px dashed rgba(var(--rank-rgb), 0.75); border-radius: 12px 0 0 12px; box-shadow: inset 4px 0 0 rgb(var(--rank-rgb)); }
+.ef-table tbody tr.is-top td:last-child { border-right: 1.5px dashed rgba(var(--rank-rgb), 0.75); border-radius: 0 12px 12px 0; }
+.ef-table tbody tr.is-top + tr.is-top td { border-top-color: transparent; }
+.ef-table tbody tr.is-top .pts { color: rgb(var(--rank-rgb)); }
+.ef-table .pos-chip.pos-1 { color: #2a1a00; background: linear-gradient(150deg, #ffe58a, #ffc83c); border-color: transparent; box-shadow: 0 0 14px rgba(255, 200, 60, 0.55); }
+.ef-table .pos-chip.pos-2 { color: #1a1a33; background: linear-gradient(150deg, #ffffff, #c8cce6); border-color: transparent; }
+.ef-table .pos-chip.pos-3 { color: #2a1200; background: linear-gradient(150deg, #f2b27c, #c47a3e); border-color: transparent; }
+.ef-table .pos-chip.pos-4 { color: #fff; background: rgba(115, 115, 255, 0.25); border-color: rgba(115, 115, 255, 0.7); }
+
+/* Home "Top 4" cards: dashed borders + 4th place colour. */
+.top-row { border-style: dashed; border-width: 1.5px; border-color: rgba(var(--rank-rgb), 0.7); }
+.top-row:hover { border-color: rgb(var(--rank-rgb)); }
+.top-row.rank-4 { --rank-rgb: 115, 115, 255; }
