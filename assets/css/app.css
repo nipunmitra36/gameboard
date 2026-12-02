@@ -2181,5 +2181,6 @@ button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-
 .match-name-row .match-name { min-width: 0; }
 
 /* Registered Players: plain grid (2 cols mobile, 4 cols from 640px) instead of the old slider. */
-.player-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-@media (min-width: 640px) { .player-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.player-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; }
+.player-grid > .player-card { flex: 0 0 calc((100% - 14px) / 2); min-width: 0; }
+@media (min-width: 640px) { .player-grid > .player-card { flex-basis: calc((100% - 42px) / 4); } }
