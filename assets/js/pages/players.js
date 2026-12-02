@@ -88,7 +88,7 @@ EF.boot(async function playersPage() {
                 <td><button type="button" class="copy-user" data-copy="${e(p.efootball_username)}" title="Click to copy" aria-label="Copy username ${e(p.efootball_username)}">${ui.icon('gamepad-2', 'w-3.5 h-3.5')}<span>${e(p.efootball_username)}</span>${ui.icon('copy', 'copy-user__icon')}</button></td>
                 <td>${ui.playerStatusBadge(p.status)}</td>
                 <td class="text-muted text-[13px]">${e(formatDate(p.created_at, { day: '2-digit', month: 'short', year: 'numeric' }))}</td>
-                <td class="actions"><div class="inline-flex gap-1.5">${p.has_squad ? `<button type="button" class="gcard-btn" data-squad="${e(p.id)}" aria-label="View squad of ${e(p.player_name)}">${ui.icon('users', '')}Squad</button>` : ''}<button type="button" class="gcard-btn" data-card="${e(p.id)}" aria-label="Gamer card for ${e(p.player_name)}">${ui.icon('id-card', '')}Card</button></div></td>
+                <td class="actions"><div class="inline-flex gap-1.5">${p.has_squad ? `<button type="button" class="gcard-btn" data-squad="${e(p.id)}" aria-label="View squad of ${e(p.player_name)}">${ui.icon('users', '')}See Squad</button>` : ''}<button type="button" class="gcard-btn" data-card="${e(p.id)}" aria-label="Gamer card for ${e(p.player_name)}">${ui.icon('id-card', '')}Card</button></div></td>
               </tr>`).join('')}
           </tbody>
         </table>
@@ -104,7 +104,7 @@ EF.boot(async function playersPage() {
               <button type="button" class="copy-user copy-user--sm" data-copy="${e(p.efootball_username)}" title="Tap to copy" aria-label="Copy username ${e(p.efootball_username)}">${ui.icon('gamepad-2', 'w-3 h-3')}<span>${e(p.efootball_username)}</span>${ui.icon('copy', 'copy-user__icon')}</button>
             </div>
             <span class="shrink-0 pl-badge" title="${e(p.status)}">${ui.playerStatusBadge(p.status)}</span>
-            ${p.has_squad ? `<button type="button" class="gcard-btn gcard-btn--icon shrink-0" data-squad="${e(p.id)}" aria-label="View squad of ${e(p.player_name)}" title="Squad">${ui.icon('users', '')}</button>` : ''}
+            ${p.has_squad ? `<button type="button" class="gcard-btn gcard-btn--icon shrink-0" data-squad="${e(p.id)}" aria-label="View squad of ${e(p.player_name)}" title="See Squad">${ui.icon('users', '')}</button>` : ''}
             <button type="button" class="gcard-btn gcard-btn--icon shrink-0" data-card="${e(p.id)}" aria-label="Gamer card for ${e(p.player_name)}" title="Gamer card">${ui.icon('id-card', '')}</button>
           </li>`).join('')}
       </ul>`;

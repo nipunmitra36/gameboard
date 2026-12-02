@@ -81,7 +81,7 @@ EF.boot(async function playerPage() {
           ${row && row.form && row.form.length ? `<div class="mt-3 flex items-center gap-2"><span class="text-xs text-muted uppercase tracking-wider">Form</span>${ui.formPills(row.form.slice(0, 5), (row.formMatches || []).slice(0, 5))}</div>` : ''}
         </div>
         <div class="pp-head__actions">
-          ${player.has_squad !== false ? `<a href="#squad" class="btn btn-primary btn-sm">${ui.icon('users', '')}Squad</a>` : ''}
+          ${player.has_squad !== false ? `<a href="#squad" class="btn btn-primary btn-sm">${ui.icon('users', '')}See Squad</a>` : ''}
           ${EF.gamerCard ? `<button type="button" class="btn btn-outline btn-sm" data-pp-card>${ui.icon('id-card', '')}Gamer Card</button>` : ''}
         </div>
       </section>

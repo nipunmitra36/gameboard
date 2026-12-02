@@ -595,7 +595,7 @@
           <p class="font-display text-[17px] sm:text-lg font-bold leading-tight match-name ${winner ? 'text-gold' : 'text-white'}">${winner ? `<span class="min-[400px]:hidden">👑 </span>` : ''}${ui.playerLink(player)}</p>
           <p class="text-xs text-muted truncate">${e(player ? player.team_name : '—')}</p>
           ${player && player.efootball_username ? `<p class="match-user" title="eFootball username">${ui.icon('gamepad-2', '')}<span>${e(player.efootball_username)}</span></p>` : ''}
-          ${player && player.id ? `<button type="button" class="squad-mini${player.has_squad === false ? ' is-empty' : ''}" data-view-squad="${e(player.id)}" aria-label="View squad of ${e(player.player_name)}" title="${player.has_squad === false ? 'No squad uploaded yet' : 'View squad'}">${ui.icon('users', '')}Squad</button>` : ''}
+          ${player && player.id ? `<button type="button" class="squad-mini${player.has_squad === false ? ' is-empty' : ''}" data-view-squad="${e(player.id)}" aria-label="View squad of ${e(player.player_name)}" title="${player.has_squad === false ? 'No squad uploaded yet' : 'View squad'}">${ui.icon('users', '')}See Squad</button>` : ''}
           ${winner ? ui.winChip() : ''}
         </div>
       </div>`;
