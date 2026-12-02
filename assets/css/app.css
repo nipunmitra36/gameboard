@@ -2184,3 +2184,8 @@ button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-
 .player-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; }
 .player-grid > .player-card { flex: 0 0 calc((100% - 14px) / 2); min-width: 0; }
 @media (min-width: 640px) { .player-grid > .player-card { flex-basis: calc((100% - 42px) / 4); } }
+
+/* Home overview: panels stacked full width; cards inside sit side by side. */
+#home-upcoming, #home-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; align-items: stretch; }
+#home-upcoming > .state, #home-results > .state { grid-column: 1 / -1; }
+#home-table > .top-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); grid-auto-rows: auto; gap: 12px; }
