@@ -624,11 +624,11 @@
 
     const resultTone = m.status === 'completed' ? 'text-neon' : m.status === 'live' ? 'text-danger' : m.status === 'postponed' ? 'text-warn' : 'text-muted';
     const day = relativeDay(m.scheduled_at) || formatDate(m.scheduled_at);
-    // Kick-off time already passed but no result yet.
-    const isPast = (m.status === 'upcoming' || m.status === 'postponed') && m.scheduled_at && new Date(m.scheduled_at).getTime() < Date.now();
+    // Match date already passed (played or not; live matches keep their own style).
+    const isPast = m.status !== 'live' && m.scheduled_at && new Date(m.scheduled_at).getTime() < Date.now();
 
     return `
-      <article class="match-card glass card p-4 sm:p-5 status-${e(m.status)}${isPast ? ' is-past' : ''}"${isPast ? ' title="Kick-off time has passed, not played yet"' : ''}>
+      <article class="match-card glass card p-4 sm:p-5 status-${e(m.status)}${isPast ? ' is-past' : ''}"${isPast ? ` title="${m.status === 'completed' ? 'Past match' : 'Kick-off time has passed, not played yet'}"` : ''}>
         <header class="flex items-center justify-between gap-3">
           <span class="text-[11px] font-semibold uppercase tracking-[.16em] text-muted truncate">
             ${m.round ? `Round ${e(m.round)}` : 'Fixture'}${m.venue ? ` · ${e(m.venue)}` : ''}
