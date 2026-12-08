@@ -97,7 +97,7 @@
       case 'players_public':
         return data.players
           .filter((p) => p.status !== 'rejected' && published(p.tournament_id))
-          .map(({ id, tournament_id, player_name, team_name, efootball_username, status, avatar_url, created_at }) => ({ id, tournament_id, player_name, team_name, efootball_username, status, avatar_url: avatar_url || null, created_at }));
+          .map(({ id, tournament_id, player_name, team_name, efootball_username, status, avatar_url, created_at, table_tag }) => ({ id, tournament_id, player_name, team_name, efootball_username, status, avatar_url: avatar_url || null, created_at, table_tag: table_tag || null }));
       case 'player_adjustment_totals': {
         const totals = new Map();
         data.point_adjustments.filter((a) => published(a.tournament_id)).forEach((a) => {

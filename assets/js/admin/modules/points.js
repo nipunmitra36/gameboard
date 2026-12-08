@@ -39,6 +39,21 @@
                 <button type="submit" class="btn btn-primary" data-submit>${ui.icon('scale', '')}Apply adjustment</button>
               </form>`
             : ui.state.empty({ icon: 'user-x', title: 'No approved players', message: 'Adjustments can be applied to approved players only.' })}
+
+            ${players.length ? `
+              <div class="mt-6 pt-5 border-t border-white/5">
+                ${admin.panelHead('Point table status', 'Shown as a badge next to the player on the public point table')}
+                <div class="tag-picker">
+                  ${players.map((p) => `
+                    <label class="tag-picker__row">
+                      <span class="admin-player min-w-0">${ui.avatar(p, 'sm')}<span class="admin-player__name truncate">${e(p.player_name)}</span></span>
+                      <select data-table-tag="${e(p.id)}" aria-label="Point table status for ${e(p.player_name)}">
+                        <option value="">— None —</option>
+                        ${Object.entries(ui.TABLE_TAGS).map(([id, tag]) => `<option value="${id}"${p.table_tag === id ? ' selected' : ''}>${tag.label}</option>`).join('')}
+                      </select>
+                    </label>`).join('')}
+                </div>
+              </div>` : ''}
           </aside>
         </div>
 
@@ -89,6 +104,21 @@
             { success: 'Reversal recorded.' },
           );
         }
+      });
+
+      el.addEventListener('change', async (ev) => {
+        const select = ev.target.closest('[data-table-tag]');
+        if (!select) return;
+        const player = admin.playerById(select.dataset.tableTag);
+        const tag = select.value || null;
+        const label = tag ? ui.TABLE_TAGS[tag].label : 'no status';
+        select.disabled = true;
+        const ok = await admin.mutate(
+          () => api.admin.updatePlayer(select.dataset.tableTag, { table_tag: tag }),
+          { success: `${player ? player.player_name : 'Player'}: ${label}.` },
+        );
+        if (!ok && player) select.value = player.table_tag || '';
+        select.disabled = false;
       });
 
       const form = el.querySelector('[data-adjust]');

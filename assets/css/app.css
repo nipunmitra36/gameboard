@@ -2209,3 +2209,36 @@ button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-
 }
 .match-card.is-done:hover { border-color: rgba(90, 255, 170, 1) !important; }
 .match-card.is-done footer { border-top-color: rgba(46, 230, 140, 0.28) !important; }
+
+/* Point table status set by admin: Qualified / Eliminated / Banned / Rejected. */
+.table-tag { --tag-rgb: 140, 140, 255; display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; white-space: nowrap; color: rgb(var(--tag-rgb)); background: rgba(var(--tag-rgb), 0.14); border: 1px solid rgba(var(--tag-rgb), 0.5); }
+.table-tag svg { width: 12px; height: 12px; stroke-width: 2.6; }
+.table-tag.is-sm { margin-left: 6px; padding: 2px 6px; font-size: 9.5px; vertical-align: middle; }
+.table-tag.is-sm svg { width: 10px; height: 10px; }
+.table-tag--qualified { --tag-rgb: 46, 230, 140; }
+.table-tag--eliminated { --tag-rgb: 255, 160, 60; }
+.table-tag--banned { --tag-rgb: 255, 77, 109; }
+.table-tag--rejected { --tag-rgb: 170, 170, 200; }
+
+.ef-table tbody tr.tag-qualified td { background: rgba(46, 230, 140, 0.07); }
+.ef-table tbody tr.tag-qualified td:first-child { box-shadow: inset 3px 0 0 rgb(46, 230, 140); }
+.ef-table tbody tr.tag-eliminated td,
+.ef-table tbody tr.tag-rejected td { opacity: 0.6; }
+.ef-table tbody tr.tag-banned td { background: rgba(255, 77, 109, 0.08); }
+.ef-table tbody tr.tag-banned td:first-child { box-shadow: inset 3px 0 0 rgb(255, 77, 109); }
+.ef-table tbody tr.tag-banned .player-link,
+.ef-table tbody tr.tag-rejected .player-link { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.top-row.tag-eliminated, .top-row.tag-rejected { opacity: 0.65; }
+.top-row.tag-banned .player-link, .top-row.tag-rejected .player-link { text-decoration: line-through; }
+.top-row__name { display: flex; align-items: center; min-width: 0; }
+.top-row__name .player-link { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* Admin: point table status picker. */
+.tag-picker { display: grid; gap: 8px; }
+.tag-picker__row { display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(4, 4, 74, 0.45); border: 1px solid rgba(140, 140, 255, 0.14); }
+.tag-picker__row select { width: 100%; padding: 7px 10px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #fff; background: rgba(3, 3, 50, 0.85); border: 1px solid rgba(140, 140, 255, 0.3); }
+.tag-picker__row select:focus-visible { outline: 2px solid var(--neon); outline-offset: 1px; }
+/* Home Top 4 cards are narrow: icon-only status badge (full label in the tooltip). */
+.top-row .table-tag.is-sm { padding: 3px; margin-left: 5px; }
+.top-row .table-tag.is-sm > span { display: none; }
+.top-row .table-tag.is-sm svg { width: 12px; height: 12px; }

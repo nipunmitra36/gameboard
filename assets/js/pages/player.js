@@ -73,6 +73,7 @@ EF.boot(async function playerPage() {
           <div class="flex flex-wrap items-center gap-2">
             ${row ? `<span class="pos-chip">#${row.position}</span>` : ''}
             ${ui.playerStatusBadge(player.status)}
+            ${ui.tableTag(player.table_tag)}
             ${number ? `<span class="text-xs text-muted">Reg. No. ${e(number)}</span>` : ''}
           </div>
           <h1 class="page-title pp-head__name mt-2">${e(player.player_name)}</h1>

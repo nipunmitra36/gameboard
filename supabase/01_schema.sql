@@ -160,6 +160,13 @@ alter table public.players add constraint players_squad_url_chk check (
   or (char_length(squad_url) <= 1500000 and squad_url ~ '^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$')
 );
 
+-- Point table status set by an admin (Qualified / Eliminated / Banned / Rejected).
+alter table public.players add column if not exists table_tag text;
+alter table public.players drop constraint if exists players_table_tag_chk;
+alter table public.players add constraint players_table_tag_chk check (
+  table_tag is null or table_tag in ('qualified', 'eliminated', 'banned', 'rejected')
+);
+
 create index if not exists players_tournament_status_idx
   on public.players (tournament_id, status, created_at);
 
@@ -358,7 +365,8 @@ select p.id,
        p.status,
        p.created_at,
        p.avatar_url,
-       (p.squad_url is not null) as has_squad
+       (p.squad_url is not null) as has_squad,
+       p.table_tag
   from public.players p
   join public.tournaments t on t.id = p.tournament_id
  where p.status <> 'rejected'
@@ -716,14 +724,14 @@ begin
 
   insert into public.players (
     id, tournament_id, player_name, team_name, efootball_username, email, status, notes,
-    approved_at, created_at, updated_at, avatar_url, squad_url
+    approved_at, created_at, updated_at, avatar_url, squad_url, table_tag
   )
   select id, tournament_id, player_name, team_name, efootball_username, email, status, notes,
-         approved_at, created_at, updated_at, avatar_url, squad_url
+         approved_at, created_at, updated_at, avatar_url, squad_url, table_tag
     from jsonb_to_recordset(p_backup -> 'players') as p(
       id uuid, tournament_id uuid, player_name text, team_name text, efootball_username text,
       email text, status text, notes text, approved_at timestamptz, created_at timestamptz,
-      updated_at timestamptz, avatar_url text, squad_url text
+      updated_at timestamptz, avatar_url text, squad_url text, table_tag text
     );
 
   insert into public.matches (

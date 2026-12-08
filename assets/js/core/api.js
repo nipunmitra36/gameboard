@@ -16,6 +16,7 @@
     INVALID_EMAIL: 'Enter a valid email address.',
     INVALID_AVATAR: 'That profile photo could not be used. Upload a JPG, PNG or WebP image.',
     INVALID_SQUAD: 'That squad screenshot could not be used. Upload a JPG, PNG or WebP image.',
+    TABLE_TAG_NOT_SET_UP: 'Point table status is not set up yet. Run supabase/05_table_tag.sql in the Supabase SQL Editor.',
     SQUAD_NOT_SET_UP: 'Squad upload is not set up yet. The site admin needs to run supabase/04_squad.sql in the Supabase SQL Editor.',
     PLAYER_PROFILE_NOT_FOUND: 'No player registration was found for this verified email address.',
     PLAYER_EMAIL_NOT_VERIFIED: 'Verify your email address before opening a player profile.',
@@ -45,6 +46,7 @@
     if (err instanceof AppError) return err.message;
 
     const msg = String(err.message || '');
+    if (/table_tag/.test(msg) && /column|schema cache/i.test(msg)) return MESSAGES.TABLE_TAG_NOT_SET_UP;
     const known = Object.keys(MESSAGES).find((code) => msg.includes(code));
     if (known) return MESSAGES[known];
 
@@ -94,21 +96,27 @@
 
   const MATCH_COLUMNS = 'id,tournament_id,round,scheduled_at,status,home_player_id,away_player_id,home_score,away_score,venue,notes,created_at,updated_at,has_proof';
   const BASE_PLAYER_COLUMNS = 'id,tournament_id,player_name,team_name,efootball_username,status,avatar_url,created_at';
-  // has_squad exists only after supabase/04_squad.sql has been run. Until then,
-  // fall back to the base columns so the rest of the site keeps working.
-  const NO_SQUAD_KEY = 'ef-no-squad-column';
-  let squadColumn = (() => { try { return sessionStorage.getItem(NO_SQUAD_KEY) !== '1'; } catch (_) { return true; } })();
+  // Optional columns: has_squad needs supabase/04_squad.sql, table_tag needs
+  // supabase/05_table_tag.sql. A column that is missing is dropped (and
+  // remembered for the session) so the rest of the site keeps working.
+  const OPTIONAL_PLAYER_COLUMNS = ['has_squad', 'table_tag'];
+  const missingKey = (c) => `ef-no-col-${c}`;
+  const missingCols = new Set(OPTIONAL_PLAYER_COLUMNS.filter((c) => {
+    try { return sessionStorage.getItem(missingKey(c)) === '1'; } catch (_) { return false; }
+  }));
   async function selectPublicPlayers(build) {
-    if (squadColumn) {
+    for (;;) {
+      const extra = OPTIONAL_PLAYER_COLUMNS.filter((c) => !missingCols.has(c));
       try {
-        return await run(build(`${BASE_PLAYER_COLUMNS},has_squad`));
+        return await run(build([BASE_PLAYER_COLUMNS, ...extra].join(',')));
       } catch (err) {
-        if (!/has_squad/i.test(String(err && (err.message || err.details || '')))) throw err;
-        squadColumn = false;
-        try { sessionStorage.setItem(NO_SQUAD_KEY, '1'); } catch (_) { /* private mode */ }
+        const text = String(err && (err.message || err.details || ''));
+        const gone = extra.find((c) => text.includes(c));
+        if (!gone) throw err;
+        missingCols.add(gone);
+        try { sessionStorage.setItem(missingKey(gone), '1'); } catch (_) { /* private mode */ }
       }
     }
-    return run(build(BASE_PLAYER_COLUMNS));
   }
   const squadMissing = (err) => err && (err.code === 'PGRST202' || /get_player_squad|player_squad/i.test(String(err.message || '')));
 

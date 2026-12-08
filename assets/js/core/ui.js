@@ -717,16 +717,29 @@
 
   /** Tight table for narrow panels: Pos, Player, MP, W, D, L, GD, Pts. */
   /** Home "Top 4": ranked player rows with medal badges, photos and key stats. */
+  /** Point table status an admin can give a player. */
+  ui.TABLE_TAGS = {
+    qualified: { label: 'Qualified', icon: 'circle-check' },
+    eliminated: { label: 'Eliminated', icon: 'circle-x' },
+    banned: { label: 'Banned', icon: 'ban' },
+    rejected: { label: 'Rejected', icon: 'octagon-x' },
+  };
+  ui.tableTag = (tag, cls = '') => {
+    const t = ui.TABLE_TAGS[tag];
+    return t ? `<span class="table-tag table-tag--${tag} ${cls}" title="${t.label}">${ui.icon(t.icon, '')}<span>${t.label}</span></span>` : '';
+  };
+  const tagClass = (p) => (p && ui.TABLE_TAGS[p.table_tag] ? ` has-tag tag-${p.table_tag}` : '');
+
   ui.miniStandingsTable = function (rows, { limit = 4 } = {}) {
     const gd = (n) => (n > 0 ? `+${n}` : String(n));
     return `
       <ol class="top-list">
         ${rows.slice(0, limit).map((r) => `
-          <li class="top-row rank-${r.position <= 4 ? r.position : 'n'}${r.position === 1 && r.played > 0 ? ' is-leader' : ''}">
+          <li class="top-row rank-${r.position <= 4 ? r.position : 'n'}${r.position === 1 && r.played > 0 ? ' is-leader' : ''}${tagClass(r.player)}">
             <span class="top-row__pos" aria-label="Position ${r.position}">${r.position}</span>
             <span class="top-row__dp">${ui.avatar(r.player, 'md')}</span>
             <div class="top-row__who">
-              <p class="top-row__name"><a href="${ui.playerHref(r.player.id)}" class="player-link">${e(r.player.player_name)}</a></p>
+              <p class="top-row__name"><a href="${ui.playerHref(r.player.id)}" class="player-link">${e(r.player.player_name)}</a>${ui.tableTag(r.player.table_tag, 'is-sm')}</p>
               <p class="top-row__line">
                 <span title="Played">${r.played} MP</span>
                 <span class="top-row__wdl" title="Wins / Draws / Losses"><b class="w">${r.wins}W</b><b class="d">${r.draws}D</b><b class="l">${r.losses}L</b></span>
@@ -764,7 +777,7 @@
           </thead>
           <tbody>
             ${list.map((r) => `
-              <tr class="${r.position <= 4 && r.played > 0 ? `is-top rank-${r.position}` : ''} ${r.position === 1 && r.played > 0 ? 'is-leader' : ''}">
+              <tr class="${r.position <= 4 && r.played > 0 ? `is-top rank-${r.position}` : ''} ${r.position === 1 && r.played > 0 ? 'is-leader' : ''}${tagClass(r.player)}">
                 <td class="num"><span class="pos-chip ${r.played > 0 && r.position <= 4 ? `pos-${r.position}` : ''}">${r.position}</span></td>
                 <td>
                   <div class="flex items-center gap-2 sm:gap-3 min-w-[140px] sm:min-w-[170px]">
@@ -773,6 +786,7 @@
                       <p class="font-semibold text-white truncate max-w-[120px] sm:max-w-[220px]"><a href="${ui.playerHref(r.player.id)}" class="player-link">${e(r.player.player_name)}</a></p>
                       <p class="text-xs text-muted truncate max-w-[120px] sm:max-w-[220px]">${e(r.player.team_name)}</p>
                     </div>
+                    ${ui.tableTag(r.player.table_tag)}
                   </div>
                 </td>
                 <td class="num">${r.played}</td>
