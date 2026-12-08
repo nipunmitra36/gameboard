@@ -719,14 +719,16 @@
   /** Home "Top 4": ranked player rows with medal badges, photos and key stats. */
   /** Point table status an admin can give a player. */
   ui.TABLE_TAGS = {
-    qualified: { label: 'Qualified', icon: 'circle-check' },
+    qualified: { label: 'Qualified', icon: 'circle-check', short: 'Q' },
     eliminated: { label: 'Eliminated', icon: 'circle-x' },
     banned: { label: 'Banned', icon: 'ban' },
     rejected: { label: 'Rejected', icon: 'octagon-x' },
   };
   ui.tableTag = (tag, cls = '') => {
     const t = ui.TABLE_TAGS[tag];
-    return t ? `<span class="table-tag table-tag--${tag} ${cls}" title="${t.label}">${ui.icon(t.icon, '')}<span>${t.label}</span></span>` : '';
+    if (!t) return '';
+    if (t.short) return `<span class="table-tag table-tag--${tag} is-short ${cls}" title="${t.label}" aria-label="${t.label}">${t.short}</span>`;
+    return `<span class="table-tag table-tag--${tag} ${cls}" title="${t.label}">${ui.icon(t.icon, '')}<span>${t.label}</span></span>`;
   };
   const tagClass = (p) => (p && ui.TABLE_TAGS[p.table_tag] ? ` has-tag tag-${p.table_tag}` : '');
 

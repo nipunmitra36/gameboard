@@ -2242,3 +2242,6 @@ button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-
 .top-row .table-tag.is-sm { padding: 3px; margin-left: 5px; }
 .top-row .table-tag.is-sm > span { display: none; }
 .top-row .table-tag.is-sm svg { width: 12px; height: 12px; }
+/* Qualified: solid green "Q" chip. */
+.table-tag.is-short { justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; font-size: 13px; font-weight: 900; letter-spacing: 0; color: #03122a; background: rgb(46, 230, 140); border-color: rgb(46, 230, 140); box-shadow: 0 0 12px -2px rgba(46, 230, 140, 0.7); }
+.table-tag.is-short.is-sm, .top-row .table-tag.is-short.is-sm { min-width: 18px; height: 18px; padding: 0 4px; font-size: 11px; }
