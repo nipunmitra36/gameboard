@@ -1695,7 +1695,7 @@ a:hover > .ef-logo { filter: drop-shadow(0 0 12px rgba(var(--neon-rgb), 0.6)); }
 .banner:hover, .banner:focus-visible { transform: translateY(-3px); border-color: rgba(var(--neon-rgb), 0.55); box-shadow: 0 18px 36px -22px rgba(var(--neon-rgb), 0.7); outline: none; }
 .banner__bg { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); object-fit: cover; filter: blur(18px) brightness(0.45) saturate(1.2); }
 .banner__img { position: relative; width: 100%; height: 100%; object-fit: contain; }
-.banner__cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 40px 16px 14px; background: linear-gradient(180deg, transparent, rgba(2, 2, 31, 0.92) 70%); }
+.banner__cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 40px 16px 14px; }
 .banner__tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #040446; background: var(--neon); }
 .banner__tag svg { width: 12px; height: 12px; }
 .banner__title { max-width: 100%; font-family: var(--font-display); font-weight: 800; font-size: 20px; line-height: 1.2; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
@@ -2005,8 +2005,6 @@ button.form-pill:hover, button.form-pill:focus-visible { transform: translateY(-
 /* Announcements: image fills the whole card (no empty space). Full image still opens on click. */
 .banner__bg { display: none; }
 .banner__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
-.banner:hover .banner__img { transform: scale(1.03); }
-.banner__img { transition: transform 0.4s ease; }
 
 /* Hero: medium-size, semi-bold text */
 .hero .hero-title { font-size: clamp(40px, 6.4vw, 80px); font-weight: 700; line-height: 0.95; letter-spacing: 0; }
