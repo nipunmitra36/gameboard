@@ -9,6 +9,8 @@ EF.boot(async function standingsPage() {
     highlights: qs('#standings-highlights'),
     table: qs('#standings-table'),
     updated: qs('#standings-updated'),
+    description: qs('#standings-description'),
+    key: qs('#standings-key'),
   };
 
   function tile(icon, label, value, sub, tone = '', player = null) {
@@ -58,11 +60,34 @@ EF.boot(async function standingsPage() {
       if (!d.tournament) {
         el.highlights.innerHTML = '';
         el.chips.innerHTML = '';
+        el.highlights.hidden = false;
+        el.highlights.classList.remove('hidden');
+        el.key.hidden = false;
+        el.key.classList.remove('hidden');
+        el.description.textContent = 'Calculated automatically from every completed match. Rankings update the moment a result is confirmed.';
         el.table.innerHTML = ui.state.empty({ icon: 'list-ordered', title: 'No active tournament', message: 'The point table goes live when a tournament is published.' });
         ui.icons();
         return d;
       }
       const t = d.tournament;
+      if (t.custom_bracket && t.custom_bracket.active) {
+        el.chips.innerHTML = '';
+        el.highlights.innerHTML = '';
+        el.highlights.hidden = true;
+        el.highlights.classList.add('hidden');
+        el.key.hidden = true;
+        el.key.classList.add('hidden');
+        el.description.textContent = 'Follow the semi-finals through to the final and tournament champion.';
+        el.table.innerHTML = EF.customBracket.render(t.custom_bracket, (id) => d.players.find((p) => p.id === id));
+        el.updated.textContent = `Last updated ${formatDateTime(d.loadedAt)}`;
+        ui.icons();
+        return d;
+      }
+      el.highlights.hidden = false;
+      el.highlights.classList.remove('hidden');
+      el.key.hidden = false;
+      el.key.classList.remove('hidden');
+      el.description.textContent = 'Calculated automatically from every completed match. Rankings update the moment a result is confirmed.';
       el.chips.innerHTML = [['Win', t.points_win], ['Draw', t.points_draw], ['Loss', t.points_loss]]
         .map(([label, pts]) => `<span class="meta-chip"><strong class="text-white font-display text-base">${e(pts)}</strong> pts · ${label}</span>`).join('');
       renderHighlights(d);
@@ -75,6 +100,10 @@ EF.boot(async function standingsPage() {
     } catch (err) {
       console.error(err);
       el.highlights.innerHTML = '';
+      el.highlights.hidden = false;
+      el.highlights.classList.remove('hidden');
+      el.key.hidden = false;
+      el.key.classList.remove('hidden');
       el.table.innerHTML = ui.state.error({ message: EF.api.friendlyError(err) });
       ui.icons();
       return null;

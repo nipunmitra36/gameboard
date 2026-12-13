@@ -28,6 +28,7 @@ efootball/
 │       │   ├── google-script.js Google Apps Script transport and client
 │       │   ├── ui.js          Toasts, modals, states, badges, form helpers, match card, standings table
 │       │   ├── standings.js   Pure leaderboard calculation
+│       │   ├── custom-bracket.js Shared custom knockout bracket renderer
 │       │   ├── api.js         All data access + friendly error messages + realtime
 │       │   └── layout.js      Public header/footer + page bootstrap (EF.boot)
 │       ├── components/registration.js   Join Now modal
@@ -38,7 +39,8 @@ efootball/
 ├── supabase/
 │   ├── 01_schema.sql          Tables, constraints, triggers, views, register_player RPC
 │   ├── 02_policies.sql        Row Level Security, grants, realtime publication
-│   └── 03_admin_setup.sql     Grant admin access to a user
+│   ├── 03_admin_setup.sql     Grant admin access to a user
+│   └── 06_custom_bracket.sql  Add custom knockout bracket storage to an existing database
 ├── google-apps-script/
 │   └── Code.gs                Google Sheets API, validation and admin sessions
 ├── vercel.json / netlify.toml Hosting config + security headers
@@ -78,7 +80,7 @@ Keep the Sheet private because it stores registration email addresses. Apps Scri
 Set `BACKEND: 'supabase'` in `assets/js/config.js`, then:
 
 1. **Create a project** at [supabase.com](https://supabase.com).
-2. **Run the SQL** in *SQL Editor*: paste the whole of `supabase/setup_all.sql` and click **Run**. It ends by listing the 6 tables, 2 views and 5 key functions it created.
+2. **Run the SQL** in *SQL Editor*: paste the whole of `supabase/setup_all.sql` and click **Run**. It ends by listing the 6 tables, 2 views and 5 key functions it created. For an existing installation, also run `supabase/06_custom_bracket.sql` to enable the custom point table.
    (`setup_all.sql` is simply `01_schema.sql` + `02_policies.sql` combined; you can run those two in order instead.) All files are safe to re-run.
 3. **Enable player email sign-in:** go to *Authentication → Sign In / Providers* and enable **Allow new users to sign up** and email confirmations. Under *Authentication → URL Configuration*, add your deployed `profile.html` URL to the redirect URL allow list (and your local profile URL if testing locally). Keep `{{ .ConfirmationURL }}` in both the **Confirm signup** and **Magic Link** email templates. Players receive a secure link and must open it from their email; no password or manually entered code is used for player profiles.
 4. **Create the admin user:** go to *Authentication → Users → Add user*, enter an email and a strong password, and tick **Auto Confirm User**.

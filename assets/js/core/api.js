@@ -17,6 +17,7 @@
     INVALID_AVATAR: 'That profile photo could not be used. Upload a JPG, PNG or WebP image.',
     INVALID_SQUAD: 'That squad screenshot could not be used. Upload a JPG, PNG or WebP image.',
     TABLE_TAG_NOT_SET_UP: 'Point table status is not set up yet. Run supabase/05_table_tag.sql in the Supabase SQL Editor.',
+    CUSTOM_BRACKET_NOT_SET_UP: 'Custom point tables are not set up yet. Run supabase/06_custom_bracket.sql in the Supabase SQL Editor.',
     SQUAD_NOT_SET_UP: 'Squad upload is not set up yet. The site admin needs to run supabase/04_squad.sql in the Supabase SQL Editor.',
     PLAYER_PROFILE_NOT_FOUND: 'No player registration was found for this verified email address.',
     PLAYER_EMAIL_NOT_VERIFIED: 'Verify your email address before opening a player profile.',
@@ -47,6 +48,7 @@
 
     const msg = String(err.message || '');
     if (/table_tag/.test(msg) && /column|schema cache/i.test(msg)) return MESSAGES.TABLE_TAG_NOT_SET_UP;
+    if (/custom_bracket/.test(msg) && /column|schema cache/i.test(msg)) return MESSAGES.CUSTOM_BRACKET_NOT_SET_UP;
     const known = Object.keys(MESSAGES).find((code) => msg.includes(code));
     if (known) return MESSAGES[known];
 

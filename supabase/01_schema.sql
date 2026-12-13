@@ -63,6 +63,7 @@ create table if not exists public.tournaments (
   points_win        smallint not null default 3 check (points_win between 0 and 10),
   points_draw       smallint not null default 1 check (points_draw between 0 and 10),
   points_loss       smallint not null default 0 check (points_loss between 0 and 10),
+  custom_bracket    jsonb,
   is_published      boolean not null default false,
   is_active         boolean not null default false,
   created_at        timestamptz not null default now(),
@@ -72,6 +73,7 @@ create table if not exists public.tournaments (
 
 -- Columns added after the first release (safe on existing databases).
 alter table public.tournaments add column if not exists prize text;
+alter table public.tournaments add column if not exists custom_bracket jsonb;
 
 -- Start / end now include a time. Older databases stored a date only: convert
 -- those to midnight Bangladesh time (Asia/Dhaka). Runs once; safe to re-run.
