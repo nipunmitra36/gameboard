@@ -1969,6 +1969,9 @@ body[data-page="admin"] .admin-topbar { background: rgba(2, 2, 60, 0.96); }
 .bracket-semis .bracket-match::after { position: absolute; top: 50%; right: -25px; width: 24px; border-top: 1px solid var(--line-strong); content: ''; }
 .bracket-match__title { margin: 0 0 2px; color: var(--subtle); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .bracket-slot { display: grid; gap: 2px; min-height: 42px; align-content: center; padding: 7px 10px; border: 1px solid rgba(255,255,255,.07); border-radius: 8px; background: rgba(255,255,255,.035); }
+.bracket-slot__person { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.bracket-slot__identity { min-width: 0; }
+.bracket-slot__person .avatar { width: 32px; height: 32px; border-radius: 50%; font-size: 11px; }
 .bracket-slot.is-winner { border-color: rgba(var(--neon-rgb), .48); background: rgba(var(--neon-rgb), .09); color: var(--neon); }
 .bracket-slot__name { overflow: hidden; color: var(--text-soft); font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .bracket-slot.is-winner .bracket-slot__name { color: var(--neon); }

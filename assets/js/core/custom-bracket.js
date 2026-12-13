@@ -7,8 +7,13 @@
     const player = id ? getPlayer(id) : null;
     return `
       <div class="bracket-slot${winner ? ' is-winner' : ''}">
-        <span class="bracket-slot__name">${e(player ? player.player_name : 'To be decided')}</span>
-        ${player && player.team_name ? `<span class="bracket-slot__team">${e(player.team_name)}</span>` : ''}
+        <div class="bracket-slot__person">
+          ${EF.ui.avatar(player || 'To be decided', 'sm')}
+          <div class="bracket-slot__identity">
+            <span class="bracket-slot__name">${e(player ? player.player_name : 'To be decided')}</span>
+            ${player && player.team_name ? `<span class="bracket-slot__team">${e(player.team_name)}</span>` : ''}
+          </div>
+        </div>
       </div>`;
   }
 
