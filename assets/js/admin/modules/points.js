@@ -7,44 +7,6 @@
   const api = EF.api;
 
   const signed = (n) => (n > 0 ? `+${n}` : String(n));
-  const bracketPlayerOptions = (players) => [
-    { value: '', label: 'Select a player' },
-    ...players.map((p) => ({ value: p.id, label: `${p.player_name} (${p.team_name})` })),
-  ];
-
-  function bracketSetupForm(players, bracket) {
-    const semifinals = (bracket && bracket.semifinals) || [];
-    const playerAt = (matchIndex, key) => (semifinals[matchIndex] && semifinals[matchIndex][key]) || '';
-    const options = bracketPlayerOptions(players);
-    return `
-      <form class="grid gap-4 mt-4" data-bracket-form novalidate>
-        <div data-form-alert hidden></div>
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="glass p-4">
-            <p class="font-display font-bold uppercase tracking-wide text-white mb-3">Semi-final 1</p>
-            ${ui.field({ name: 'semi1_player_a', label: 'Player 1', as: 'select', value: playerAt(0, 'player_a_id'), options, required: true })}
-            <div class="mt-3">${ui.field({ name: 'semi1_player_b', label: 'Player 2', as: 'select', value: playerAt(0, 'player_b_id'), options, required: true })}</div>
-          </div>
-          <div class="glass p-4">
-            <p class="font-display font-bold uppercase tracking-wide text-white mb-3">Semi-final 2</p>
-            ${ui.field({ name: 'semi2_player_a', label: 'Player 1', as: 'select', value: playerAt(1, 'player_a_id'), options, required: true })}
-            <div class="mt-3">${ui.field({ name: 'semi2_player_b', label: 'Player 2', as: 'select', value: playerAt(1, 'player_b_id'), options, required: true })}</div>
-          </div>
-        </div>
-        <p class="text-xs text-muted">Choose four different approved players. The public point table will show this knockout bracket while it is active.</p>
-        <div class="flex flex-wrap gap-2">
-          <button type="submit" class="btn btn-primary" data-bracket-submit>${ui.icon('save', '')}${bracket ? 'Save bracket' : 'Create custom point table'}</button>
-          <button type="button" class="btn btn-ghost" data-cancel-bracket>Cancel</button>
-        </div>
-      </form>`;
-  }
-
-  function winnerSelect(label, key, selected, candidates) {
-    const options = [{ value: '', label: 'Not decided' }, ...candidates.map((p) => ({ value: p.id, label: p.player_name }))];
-    return `<label class="field"><span class="label">${e(label)}</span><select class="input" data-bracket-winner="${e(key)}" aria-label="${e(label)}">
-      ${options.map((option) => `<option value="${e(option.value)}"${option.value === selected ? ' selected' : ''}>${e(option.label)}</option>`).join('')}
-    </select></label>`;
-  }
 
   admin.register('points', {
     title: 'Point Table Management',
@@ -53,30 +15,8 @@
       const t = s.tournament;
       const players = admin.approvedPlayers();
       const nameOf = (id) => { const p = admin.playerById(id); return p ? p.player_name : 'Removed player'; };
-      const bracket = t.custom_bracket && t.custom_bracket.active ? t.custom_bracket : null;
-      const finalists = bracket ? (bracket.semifinals || []).map((match) => admin.playerById(match.winner_id)).filter(Boolean) : [];
-      const bracketSetup = bracketSetupForm(players, bracket);
 
       el.innerHTML = `
-        <section class="glass p-5 mb-6" data-custom-bracket>
-          ${admin.panelHead(
-            'Custom point table',
-            bracket ? 'Active on the public website. The regular standings are hidden until you turn this off.' : 'Build a four-player semi-final and final bracket for the public website.',
-            bracket
-              ? `<button type="button" class="btn btn-secondary btn-xs" data-edit-bracket>${ui.icon('pencil', '')}Edit bracket</button><button type="button" class="btn btn-ghost btn-xs" data-disable-bracket>${ui.icon('eye-off', '')}Turn off</button>`
-              : `<button type="button" class="btn btn-primary btn-xs" data-create-bracket${players.length < 4 ? ' disabled title="Approve at least four players first"' : ''}>${ui.icon('plus', '')}Create custom point table</button>`,
-          )}
-          ${players.length < 4 ? '<p class="text-sm text-muted">Approve at least four players to create a custom bracket.</p>' : ''}
-          ${bracket ? `
-            ${EF.customBracket.render(bracket, admin.playerById)}
-            <div class="grid md:grid-cols-3 gap-3 mt-5">
-              ${winnerSelect('Semi-final 1 winner', 'semi-0', bracket.semifinals[0].winner_id, [admin.playerById(bracket.semifinals[0].player_a_id), admin.playerById(bracket.semifinals[0].player_b_id)].filter(Boolean))}
-              ${winnerSelect('Semi-final 2 winner', 'semi-1', bracket.semifinals[1].winner_id, [admin.playerById(bracket.semifinals[1].player_a_id), admin.playerById(bracket.semifinals[1].player_b_id)].filter(Boolean))}
-              ${winnerSelect('Final winner / champion', 'champion_id', bracket.champion_id, finalists)}
-            </div>` : ''}
-          <div data-bracket-setup hidden>${bracketSetup}</div>
-        </section>
-
         <div class="grid 2xl:grid-cols-[1fr_360px] gap-6 items-start">
           <section class="glass overflow-hidden">
             <div class="p-5 pb-0">
@@ -140,45 +80,6 @@
         </section>`;
 
       el.addEventListener('click', async (ev) => {
-        const createBracket = ev.target.closest('[data-create-bracket]');
-        if (createBracket) {
-          el.querySelector('[data-bracket-setup]').hidden = false;
-          createBracket.hidden = true;
-          createBracket.classList.add('hidden');
-          ui.icons();
-          return;
-        }
-        const editBracket = ev.target.closest('[data-edit-bracket]');
-        if (editBracket) {
-          el.querySelector('[data-bracket-setup]').hidden = false;
-          editBracket.hidden = true;
-          editBracket.classList.add('hidden');
-          return;
-        }
-        const cancelBracket = ev.target.closest('[data-cancel-bracket]');
-        if (cancelBracket) {
-          const setup = el.querySelector('[data-bracket-setup]');
-          setup.hidden = true;
-          const create = el.querySelector('[data-create-bracket]');
-          const edit = el.querySelector('[data-edit-bracket]');
-          if (create) { create.hidden = false; create.classList.remove('hidden'); }
-          if (edit) { edit.hidden = false; edit.classList.remove('hidden'); }
-          return;
-        }
-        const disableBracket = ev.target.closest('[data-disable-bracket]');
-        if (disableBracket) {
-          const ok = await ui.confirm({
-            title: 'Turn off custom point table?',
-            message: 'The regular point table will be shown on the public website again, and the saved bracket will be removed.',
-            confirmText: 'Turn off',
-            tone: 'primary',
-          });
-          if (ok) await admin.mutate(
-            () => api.admin.saveTournament(t.id, { custom_bracket: null }),
-            { success: 'Custom point table turned off.' },
-          );
-          return;
-        }
         const recalc = ev.target.closest('[data-recalc]');
         if (recalc) {
           ui.setLoading(recalc, true, 'Recalculating');
@@ -203,80 +104,9 @@
             { success: 'Reversal recorded.' },
           );
         }
-
-      });
-
-      el.addEventListener('submit', async (ev) => {
-        const bracketForm = ev.target.closest('[data-bracket-form]');
-        if (!bracketForm) return;
-        ev.preventDefault();
-        const values = ui.readForm(bracketForm);
-        const entrants = [values.semi1_player_a, values.semi1_player_b, values.semi2_player_a, values.semi2_player_b];
-        const r = EF.utils.rules;
-        const uniqueEntrants = (_, all) => new Set([all.semi1_player_a, all.semi1_player_b, all.semi2_player_a, all.semi2_player_b]).size === 4;
-        const errors = EF.utils.validate(values, {
-          semi1_player_a: [r.required('Semi-final 1 player 1'), r.custom(uniqueEntrants, 'Choose four different players.')],
-          semi1_player_b: [r.required('Semi-final 1 player 2'), r.custom(uniqueEntrants, 'Choose four different players.')],
-          semi2_player_a: [r.required('Semi-final 2 player 1'), r.custom(uniqueEntrants, 'Choose four different players.')],
-          semi2_player_b: [r.required('Semi-final 2 player 2'), r.custom(uniqueEntrants, 'Choose four different players.')],
-        });
-        if (Object.keys(errors).length) { ui.showErrors(bracketForm, errors); return; }
-        if (entrants.some((id) => !players.some((player) => player.id === id))) {
-          ui.formAlert(bracketForm, 'All bracket players must be approved players in this tournament.');
-          return;
-        }
-        const oldSemis = (bracket && bracket.semifinals) || [];
-        const nextSemis = [
-          { player_a_id: values.semi1_player_a, player_b_id: values.semi1_player_b },
-          { player_a_id: values.semi2_player_a, player_b_id: values.semi2_player_b },
-        ].map((match, index) => {
-          const previous = oldSemis[index] || {};
-          const winnerId = [match.player_a_id, match.player_b_id].includes(previous.winner_id) ? previous.winner_id : null;
-          return { ...match, winner_id: winnerId };
-        });
-        const unchangedWinners = oldSemis.every((match, index) => match.winner_id === nextSemis[index].winner_id);
-        const oldChampion = bracket && bracket.champion_id;
-        const nextBracket = {
-          active: true,
-          semifinals: nextSemis,
-          champion_id: unchangedWinners && nextSemis.some((match) => match.winner_id === oldChampion) ? oldChampion : null,
-        };
-        await admin.mutate(
-          () => api.admin.saveTournament(t.id, { custom_bracket: nextBracket }),
-          {
-            success: bracket ? 'Custom bracket updated.' : 'Custom point table created.',
-            button: bracketForm.querySelector('[data-bracket-submit]'),
-            label: 'Saving bracket',
-          },
-        );
       });
 
       el.addEventListener('change', async (ev) => {
-        const winnerSelectEl = ev.target.closest('[data-bracket-winner]');
-        if (winnerSelectEl && bracket) {
-          const nextBracket = {
-            ...bracket,
-            semifinals: bracket.semifinals.map((match) => ({ ...match })),
-          };
-          if (winnerSelectEl.dataset.bracketWinner === 'semi-0') nextBracket.semifinals[0].winner_id = winnerSelectEl.value || null;
-          else if (winnerSelectEl.dataset.bracketWinner === 'semi-1') nextBracket.semifinals[1].winner_id = winnerSelectEl.value || null;
-          else nextBracket.champion_id = winnerSelectEl.value || null;
-          const semiWinners = nextBracket.semifinals.map((match) => match.winner_id);
-          if (!semiWinners.includes(nextBracket.champion_id)) nextBracket.champion_id = null;
-          winnerSelectEl.disabled = true;
-          const ok = await admin.mutate(
-            () => api.admin.saveTournament(t.id, { custom_bracket: nextBracket }),
-            { success: 'Bracket result saved.' },
-          );
-          if (!ok) {
-            const key = winnerSelectEl.dataset.bracketWinner;
-            winnerSelectEl.value = key === 'champion_id'
-              ? bracket.champion_id || ''
-              : bracket.semifinals[Number(key.slice(-1))].winner_id || '';
-            winnerSelectEl.disabled = false;
-          }
-          return;
-        }
         const select = ev.target.closest('[data-table-tag]');
         if (!select) return;
         const player = admin.playerById(select.dataset.tableTag);

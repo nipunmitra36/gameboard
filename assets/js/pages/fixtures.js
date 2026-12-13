@@ -17,6 +17,8 @@ EF.boot(async function fixturesPage() {
     player: qs('#fixture-player'),
     list: qs('#fixture-list'),
     updated: qs('#fixtures-updated'),
+    bracketPanel: qs('#custom-bracket-panel'),
+    bracket: qs('#custom-bracket-view'),
   };
 
   const fromHash = location.hash.replace('#', '');
@@ -106,12 +108,23 @@ EF.boot(async function fixturesPage() {
     ui.icons();
   }
 
+  function renderCustomBracket(tournament, players) {
+    const bracket = tournament && tournament.custom_bracket;
+    const active = Boolean(bracket && bracket.active);
+    el.bracketPanel.hidden = !active;
+    el.bracketPanel.classList.toggle('hidden', !active);
+    el.bracket.innerHTML = active
+      ? EF.customBracket.render(bracket, (id) => players.find((player) => player.id === id))
+      : '';
+  }
+
   async function load({ silent = false } = {}) {
     if (!silent) el.list.innerHTML = `<div class="grid lg:grid-cols-2 gap-4">${Array.from({ length: 4 }, () => '<div class="skeleton h-[150px]"></div>').join('')}</div>`;
     try {
       const d = await EF.api.loadPublicData();
       if (!d.tournament) {
         view.loaded = false;
+        renderCustomBracket(null, []);
         renderTabs();
         el.list.innerHTML = `<div class="glass">${ui.state.empty({ icon: 'calendar-x', title: 'No active tournament', message: 'Fixtures are published together with the tournament.' })}</div>`;
         ui.icons();
@@ -119,12 +132,14 @@ EF.boot(async function fixturesPage() {
       }
       view.matches = d.matches;
       view.loaded = true;
+      renderCustomBracket(d.tournament, d.players);
       renderPlayerOptions();
       el.updated.innerHTML = `${ui.icon('refresh-cw', 'w-3.5 h-3.5')}Updated ${e(formatTime(d.loadedAt))}`;
       render();
       return d;
     } catch (err) {
       console.error(err);
+      renderCustomBracket(null, []);
       el.list.innerHTML = `<div class="glass">${ui.state.error({ message: EF.api.friendlyError(err) })}</div>`;
       ui.icons();
       return null;

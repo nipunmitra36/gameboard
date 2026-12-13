@@ -498,6 +498,7 @@
       const approvedCount = admin.approvedPlayers().length;
 
       el.innerHTML = `
+        ${EF.customFixtures.render(s.tournament, admin.approvedPlayers())}
         ${approvedCount < 2 ? `<div class="form-alert form-alert--info mb-5">${ui.icon('info', '')}<span>Fixtures need at least two approved players. You currently have ${approvedCount}. <a href="#/registrations" class="underline text-white">Review registrations</a>.</span></div>` : ''}
         <section class="glass">
           <div class="p-4 sm:p-5 border-b border-white/5 flex flex-col lg:flex-row gap-3 lg:items-center">
@@ -514,6 +515,7 @@
           <div data-list></div>
         </section>`;
 
+      EF.customFixtures.bind(el, s.tournament, admin.approvedPlayers());
       const list = el.querySelector('[data-list]');
       const bulkSlot = el.querySelector('[data-bulk-slot]');
       const byId = (id) => s.matches.find((m) => m.id === id);
