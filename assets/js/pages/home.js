@@ -18,6 +18,8 @@ EF.boot(async function homePage() {
     upcoming: qs('#home-upcoming'),
     results: qs('#home-results'),
     table: qs('#home-table'),
+    tableTitle: qs('#table-title-label'),
+    tableMeta: qs('#table-title-meta'),
     players: qs('#home-players'),
     playersTotal: qs('#players-total'),
     champ: qs('#champ-name'),
@@ -215,6 +217,7 @@ EF.boot(async function homePage() {
     el.joinPanel.innerHTML = ui.state.error({ message, retry: false });
     [el.upcoming, el.results].forEach((c) => { c.innerHTML = ui.state.error({ message }); });
     el.table.innerHTML = ui.state.error({ message, retry: false });
+    setTableHeading(false);
     el.players.innerHTML = ui.state.error({ message, retry: false });
     ui.icons();
   }
@@ -232,6 +235,7 @@ EF.boot(async function homePage() {
     el.upcoming.innerHTML = panelEmpty('calendar-clock', 'No fixtures yet', 'Fixtures appear once the tournament is published.');
     el.results.innerHTML = panelEmpty('flag', 'No results yet', 'Completed matches will show up here.');
     el.table.innerHTML = panelEmpty('list-ordered', 'Table not available', 'The point table goes live with the tournament.');
+    setTableHeading(false);
     el.players.innerHTML = ui.state.empty({ icon: 'users', title: 'No players yet', message: 'Registrations open when the tournament is published.' });
     ui.icons();
   }
@@ -319,9 +323,23 @@ EF.boot(async function homePage() {
   }
 
   function renderTable(d) {
+    const bracket = d.tournament.custom_bracket;
+    if (bracket && bracket.active) {
+      setTableHeading(true);
+      el.table.innerHTML = EF.customBracket.render(bracket, (id) => d.players.find((p) => p.id === id));
+      ui.icons();
+      return;
+    }
+    setTableHeading(false);
     el.table.innerHTML = d.standings.length
       ? ui.miniStandingsTable(d.standings, { limit: 4 })
       : panelEmpty('list-ordered', 'No approved players yet', 'The table fills up as registrations are approved.');
+  }
+
+  function setTableHeading(custom) {
+    el.tableTitle.textContent = custom ? 'Leaderboard' : 'Point Table';
+    el.tableMeta.hidden = custom;
+    el.tableMeta.classList.toggle('hidden', custom);
   }
 
   function renderPlayers(d) {
